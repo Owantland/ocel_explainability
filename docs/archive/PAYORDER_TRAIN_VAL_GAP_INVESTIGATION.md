@@ -1,5 +1,8 @@
 # Investigation: the PayOrder train/val MAE gap flagged by de Leoni
 
+> **Correction 2026-11-12:** the train/val/test MAEs in this document were computed by `diagnose_train_val_gap.py`'s old `denorm_hours`, which added the target mean to an error. Subtract it: PayOrder 388.0/353.2/421.2h → **133.9/99.1/167.1h**; Depart 434.8/435.5/441.4h → **106.9/107.6/113.5h**; LoadToVehicle values likewise overstate by the target mean. The orderings and conclusions are unchanged. See `thesis_parts/reviews/results_review.md` R4.
+
+
 ## What prompted this
 
 Reviewing `thesis_parts/checked_thesis_comments.md` (Prof. de Leoni's annotated

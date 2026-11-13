@@ -1,0 +1,140 @@
+% =====================================================================================
+% DRAFT FOR REVIEW -- all-prefix global Shapley results + FailedDelivery check
+% Written 2026-11-12. Nothing in chapters/ has been changed.
+%
+% WHERE IT GOES
+%   Block A -> chapters/results.tex, right after the paragraph that ends the
+%              "Holistic aggregate view" subsubsection (currently line 198, the paragraph
+%              ending "...independent of any single example."), before
+%              "\subsection{Gradient/feature-based explanation}".
+%   Block B -> chapters/conclusion.tex, appended to the limitations paragraph (line 18),
+%              after the sentence on the high computational cost of Shapley Values.
+%
+% FIGURES TO COPY on acceptance (from thesis_parts/figures_tables/global_shapley_top10/
+% into latex_template/figures/):
+%   top10_grid_om_payorder_nodes.png
+%   top10_grid_om_payorder_features.png
+%   top10_grid_om_packagedelivered_features.png
+%   top10_grid_logistics_depart_features.png
+%   top10_grid_logistics_loadtovehicle_features.png
+%   top10_grid_iot_evaluatetruckexit_features.png
+%
+% SOURCES OF THE NUMBERS
+%   top-10 bars ............ thesis_parts/figures_tables/global_shapley_top10/*.csv
+%   prefix counts .......... files/explainer_outputs/global_shapley_methods_table.csv
+%   stability table ........ files/explainer_outputs/global_shapley_sample_stability/summary.{tex,csv}
+%   FailedDelivery check ... files/explainer_outputs/order_management/faileddelivery_check/
+%                            (REPORT.md, 1_2_prefix_effects.csv, 2_2_model_effects.csv,
+%                             2_3_ablation_summary.csv)
+%
+% FOR YOU TO DECIDE (also marked inline with "% REVIEW:")
+%   1. The sentence on the Events.Depart feature in the two Logistics KPIs only reports the
+%      bar; it doesn't interpret it (an earlier Depart of part of the order raises the
+%      prediction). Interpret it or leave it as is.
+%   2. The figure names say "flat" and "flat ÷ total duration". The text calls the second
+%      variant "duration-normalized"; rename if you prefer another term.
+%   3. Whether to drop the four non-OM feature figures and refer only to the stability table.
+% =====================================================================================
+
+
+% ------------------------------------- BLOCK A ---------------------------------------
+
+            \subsubsection{Global view over all prefixes}
+            The holistic view above explains, for each execution, only the model's prediction on its final prefix. In practice, however, a stakeholder receives a prediction after every event of an ongoing execution, and the elements that matter early in an execution are not necessarily those that matter at its end. To cover this, the same procedure (exhaustive LOO to select the most important elements, followed by a Shapley Value analysis to quantify their impact) was repeated over \emph{every} prefix of the same 50 test executions per KPI. This amounts to 554 prefixes for Order Management's PayOrder KPI, 421 for PackageDelivered, 3109 for Logistics' Depart, 3077 for LoadToVehicle and 402 for CargoPickup\_IoT. Each displayed bar is the mean of 8 Shapley Values, each computed on a separate occurrence of the element, with a fixed random seed so the results are reproducible.
+
+            Two variants of this pooling are reported side by side. In the first (flat), every prefix occurrence of an element counts equally, and impacts are expressed in hours as in the rest of this chapter. In the second (duration-normalized), each impact is divided by the total duration of the execution it was measured in before being pooled. This makes the result unitless and keeps long executions from dominating the averages simply because their predictions, and therefore their shifts, are larger in absolute terms. Since the total duration of an execution is only known once it has finished, the duration-normalized variant can only be computed offline, on completed executions, and is intended as a complement to the flat view rather than a replacement for it.
+
+            \begin{figure}[t!]
+                \centering
+                \includegraphics[width=1\textwidth]{figures/top10_grid_om_payorder_nodes.png}
+                \includegraphics[width=1\textwidth]{figures/top10_grid_om_payorder_features.png}
+                \caption{Top-10 global Shapley explanation over all prefixes for Order Management / Orders $\to$ PayOrder, for nodes (top) and features (bottom). Left: flat pooling (hours); right: duration-normalized (unitless). Whiskers show $\pm1$ standard deviation across the 8 revisits of each bar.}
+                \label{fig:global_allprefix_om_payorder}
+            \end{figure}
+
+            \begin{figure}[t!]
+                \centering
+                \includegraphics[width=1\textwidth]{figures/top10_grid_om_packagedelivered_features.png}
+                \includegraphics[width=1\textwidth]{figures/top10_grid_logistics_depart_features.png}
+                \caption{Top-10 global Shapley feature explanation over all prefixes for Order Management / Orders $\to$ PackageDelivered (top) and Logistics / CustomerOrder $\to$ Depart (bottom), flat (left) and duration-normalized (right).}
+                \label{fig:global_allprefix_features_a}
+            \end{figure}
+
+            \begin{figure}[t!]
+                \centering
+                \includegraphics[width=1\textwidth]{figures/top10_grid_logistics_loadtovehicle_features.png}
+                \includegraphics[width=1\textwidth]{figures/top10_grid_iot_evaluatetruckexit_features.png}
+                \caption{Top-10 global Shapley feature explanation over all prefixes for Logistics / CustomerOrder $\to$ LoadToVehicle (top) and CargoPickup\_IoT / Pickupplan $\to$ EvaluateTruckExit (bottom), flat (left) and duration-normalized (right).}
+                \label{fig:global_allprefix_features_b}
+            \end{figure}
+
+            Fig. \ref{fig:global_allprefix_om_payorder} shows the result for Order Management's PayOrder KPI. At node level, the flat view is led by the \texttt{FailedDelivery} event type ($-17.1$ hours), followed by two customers pushing the prediction in opposite directions (Mediterranea Luxury Cruises, $+15.0$ hours; Riviera Robotics, $-12.0$ hours) and by \texttt{ReorderItem} ($-10.0$ hours). The feature view gives a similar picture: the event types that only occur once an order is well underway (\texttt{FailedDelivery} $-40.5$ hours, \texttt{PackageDelivered} $-26.1$ hours, \texttt{CreatePackage} $-25.1$ hours) all lower the predicted time until payment. The negative sign of \texttt{FailedDelivery} is counter-intuitive, since a failed delivery would not be expected to speed up payment, and it is examined against the data in the next subsection.
+
+            Figs. \ref{fig:global_allprefix_features_a} and \ref{fig:global_allprefix_features_b} show the feature views of the remaining four KPIs. For PackageDelivered, the presence of \texttt{ConfirmOrder} raises the prediction ($+61.9$ hours), while picking activity and the size of the order lower it (\texttt{PickItem} $-26.8$ hours, item weight $-26.7$ hours, number of items $-20.2$ hours). Both Logistics KPIs are dominated by the event types of the loading phase and by time itself: for Depart, \texttt{BringToLoadingBay} ($-33.3$ hours), elapsed time ($-17.0$ hours) and \texttt{OrderEmptyContainers} ($-15.6$ hours) lower the prediction, and for LoadToVehicle the waiting time since the previous event does so ($-34.7$ hours). In both KPIs the presence of a \texttt{Depart} event raises the prediction ($+80.5$ and $+69.1$ hours respectively). % REVIEW: interpretation of the Depart feature left open on purpose
+            For CargoPickup\_IoT, the number of truck assignments so far (\texttt{c3\_AssignTruck}, $-17.3$ hours) and \texttt{LoadTruck} ($-11.9$ hours) lower the prediction, while a failed weighing (\texttt{FailtoWeigh}, $+12.3$ hours) raises it.
+
+            The two pooling variants largely agree. Depending on the KPI and on whether nodes or features are considered, between 5 and 10 of the 10 labels shown are shared by the two views, every shared label has the same sign in both, and for Order Management's PayOrder KPI the two feature views contain exactly the same ten labels. Dividing by the total duration therefore mainly changes the units and reorders labels of similar magnitude, without changing which elements the explanation points at.
+
+            \begin{table}[t!]
+                \centering
+                \small
+                \caption{Stability of the all-prefix global explanation across disjoint samples of 50 test executions (4 samples for Order Management, 2 for Logistics and CargoPickup\_IoT). Top-20 Jaccard: overlap of the top-20 labels between two samples; Spearman $\rho$: rank agreement of the labels the two samples share; persistent top-10: labels in the top 10 of every sample. All values are averaged over sample pairs.}
+                \label{tab:global_stability}
+                \begin{tabular}{llrrrrrrr}
+                \toprule
+                KPI & Kind & Samples & \multicolumn{2}{c}{Top-20 Jaccard} & \multicolumn{2}{c}{Spearman $\rho$} & \multicolumn{2}{c}{Persistent top-10} \\
+                 & & & flat & $\div$ total & flat & $\div$ total & flat & $\div$ total \\
+                \midrule
+                OM-Pay & nodes & 4 & 0.36 & 0.32 & 0.98 & 0.94 & 4 & 6 \\
+                OM-Pay & features & 4 & 0.64 & 0.65 & 0.85 & 0.90 & 7 & 8 \\
+                OM-Pkg & nodes & 4 & 0.14 & 0.12 & 0.88 & 0.85 & 1 & 0 \\
+                OM-Pkg & features & 4 & 0.48 & 0.47 & 0.87 & 0.89 & 1 & 2 \\
+                Depart & nodes & 2 & 0.08 & 0.08 & 0.90 & 0.77 & 2 & 1 \\
+                Depart & features & 2 & 0.82 & 0.67 & 0.87 & 0.79 & 5 & 5 \\
+                LoadTV & nodes & 2 & 0.08 & 0.05 & 0.60 & 0.54 & 0 & 1 \\
+                LoadTV & features & 2 & 0.67 & 0.67 & 0.73 & 0.65 & 6 & 6 \\
+                IoT & nodes & 2 & 0.11 & 0.08 & -0.47 & -0.46 & 0 & 2 \\
+                IoT & features & 2 & 0.82 & 0.74 & 0.98 & 0.97 & 8 & 8 \\
+                \bottomrule
+                \end{tabular}
+            \end{table}
+
+            Since each KPI's global view is computed on a sample of 50 executions, it is important to know how much the result depends on which executions happen to be in that sample. To measure this, the analysis was repeated on further disjoint samples of 50 test executions (four in total for Order Management and two for Logistics and CargoPickup\_IoT, as many as their test sets allow). Table \ref{tab:global_stability} shows the result. Feature-level explanations are stable: the top-20 features of two samples overlap by 0.47 to 0.82 (Jaccard index), and the shared features are ranked consistently (Spearman's $\rho$ between 0.65 and 0.98). Node-level explanations are much less stable, with top-20 overlaps between 0.05 and 0.36. The cause is low support rather than noise in the Shapley estimates: between 64\% and 88\% of the nodes in a top-20 list occur in fewer than 5 of the 50 executions, typically a single item, transport document or truck that appears in one or two executions only, so a different sample simply contains different instances. When only nodes occurring in at least 5 executions are considered, their rankings agree well across samples (Spearman's $\rho$ between 0.91 and 1.00). For the stakeholder, this means that feature-level and event-type explanations can be read as properties of the model as a whole, whereas an individual object instance in a node-level ranking should be read together with the number of executions it was observed in, which should therefore be shown to the stakeholder alongside each bar.
+
+            \subsubsection{Checking a counter-intuitive explanation against the data}
+            An explanation describes what a model does, which does not necessarily coincide with how the underlying process behaves. The \texttt{FailedDelivery} result in Fig. \ref{fig:global_allprefix_om_payorder} offers an opportunity to test this distinction: read at face value, it suggests that a failed delivery brings an order's payment closer, which is not plausible from a business point of view. The result was therefore checked against both the model and the event log, with the three other late-stage event types that lower the PayOrder prediction (\texttt{PackageDelivered}, \texttt{ReorderItem} and \texttt{ItemOutOfStock}) analyzed alongside it for comparison.
+
+            First, the explanation is a faithful description of the model. Re-running the node removal on the same prefixes reproduces the stored LOO shifts exactly, the sign of the \texttt{FailedDelivery} bar is negative in all four disjoint samples and under both pooling variants (rank 1 to 11 in the flat view and 2 to 4 in the duration-normalized view), and the effect is not driven by a single order: it is negative in all 13 executions of the original sample, the largest of which contributes 15\% of the total shift, and in 55 of the 56 test orders that contain a failed delivery.
+
+            Second, the model reacts to the event type itself rather than to the timing information the event carries. Each event node holds its event type, its elapsed and waiting time, the time of day and week, and running counts of activities and objects. Removing these groups of features one at a time from every \texttt{FailedDelivery} node in the test set shows that almost the entire effect ($-18.5$ of $-18.9$ hours on average) comes from the event type alone. Changing the node's type to \texttt{PackageDelivered} while keeping its timestamp still lowers the prediction by 15.9 hours, so the effect is not an artefact of the removal baseline either.
+
+            \begin{table}[t!]
+                \centering
+                \footnotesize
+                \caption{Remaining time until PayOrder for prefixes that contain each event type, in the data and according to the model. Matched: mean difference against prefixes without the event at the same elapsed time (24-hour bins) and shipping stage, hours, with 95\% bootstrap intervals over orders. Removal: mean prediction shift when the node is removed, and the part of it due to the event type alone. Swap: shift when the event type is replaced (by \texttt{PackageDelivered} for \texttt{FailedDelivery}, by \texttt{SendPackage} otherwise), keeping its timestamp.}
+                \label{tab:faileddelivery_check}
+                \setlength{\tabcolsep}{4pt}
+                \begin{tabular}{lrrrrrr}
+                \toprule
+                 & \multicolumn{2}{c}{Data, matched} & Model, matched & \multicolumn{2}{c}{Removal} & Swap \\
+                Event type & all orders & test orders & test orders & whole node & type only & \\
+                \midrule
+                FailedDelivery & $-27.1$ {\scriptsize[$-61$, $5$]} & $+37.6$ {\scriptsize[$-51$, $157$]} & $-15.9$ {\scriptsize[$-40$, $11$]} & $-18.9$ & $-18.5$ & $-15.9$ \\
+                PackageDelivered & $-9.1$ {\scriptsize[$-52$, $15$]} & $-33.1$ {\scriptsize[$-85$, $12$]} & $+3.8$ {\scriptsize[$-6$, $15$]} & $-9.5$ & $-7.0$ & $-5.0$ \\
+                ReorderItem & $-125.3$ {\scriptsize[$-154$, $-96$]} & $-26.9$ {\scriptsize[$-100$, $70$]} & $-158.9$ {\scriptsize[$-195$, $-55$]} & $-19.1$ & $-17.8$ & $-17.4$ \\
+                ItemOutOfStock & $-79.6$ {\scriptsize[$-104$, $-55$]} & $+29.0$ {\scriptsize[$-29$, $94$]} & $-66.8$ {\scriptsize[$-93$, $-28$]} & $-17.0$ & $-10.2$ & $-9.1$ \\
+                \bottomrule
+                \end{tabular}
+            \end{table}
+
+            Third, the event log does not support the effect as a property of the process. Prefixes that contain a failed delivery do have considerably less time left until payment than those that do not (median 161 against 236 hours), but this is because failed deliveries happen late, at a median of 160 hours into the order: by the time one is observed, the order is simply further along. Comparing prefixes at the same elapsed time and at the same shipping stage removes most of this difference (Table \ref{tab:faileddelivery_check}). Over all orders, prefixes with a failed delivery have 27.1 hours less remaining time, but the 95\% interval includes zero, and in the test orders the difference even points the other way ($+37.6$ hours, again not significant). At the level of whole orders, those with a failed delivery are in fact paid later rather than sooner (median 312 against 285 hours from placement to payment, Mann-Whitney $p = 3\cdot10^{-5}$).
+
+            Taken together, the \texttt{FailedDelivery} bar is a faithful explanation of a cue the model has learned, namely that a delivery attempt marks an order as being in its shipping stage and therefore closer to payment, rather than a causal effect of failed deliveries on payment. A similar, stronger pattern holds for \texttt{ReorderItem} and \texttt{ItemOutOfStock}: in the log as a whole their presence is clearly associated with less remaining time ($-125.3$ and $-79.6$ hours after matching), but this association is absent in the later period covered by the test orders, where the model nevertheless applies it and underestimates the remaining time of these prefixes accordingly (matched residuals of $-132.0$ and $-95.9$ hours). One caveat applies to all four event types: removing a single event node leaves the running activity counts stored in later event nodes untouched, so the bars may understate how much the model relies on these events overall.
+
+            This example illustrates both the value and the limits of the framework. The explanation correctly exposes what drives the model's prediction, and in doing so allows a stakeholder to notice that the model relies on an association that does not hold as a property of the process. Turning such an explanation into a statement about the process itself, however, requires the kind of check against the data shown here, which the framework does not perform automatically.
+
+
+% ------------------------------------- BLOCK B ---------------------------------------
+% Append to the limitations paragraph in chapters/conclusion.tex (line 18):
+
+Furthermore, the explanations produced by the framework describe associations learned by the model, which are not necessarily properties of the underlying process: in Order Management, a failed delivery lowers the predicted time until payment because the model treats it as a marker of a late stage, although orders with a failed delivery are in fact paid later (Table~\ref{tab:faileddelivery_check}). Global node-level rankings are also sensitive to which executions are sampled when an object instance occurs in only a few of them, whereas feature-level rankings remain stable across samples (Table~\ref{tab:global_stability}).

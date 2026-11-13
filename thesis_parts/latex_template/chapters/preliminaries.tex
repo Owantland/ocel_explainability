@@ -32,20 +32,22 @@
             A KPI is a function $\mathcal{T}_L: Tr\times \mathbb{N} \nrightarrow \mathcal{W}_k$ such that, given a trace $\tau\in Tr$ and an integer index $i\leq|\tau|, \mathcal{T}_L(\tau, i)$ returns the KPI value of $\tau$ after the occurrence of the first $i$ events.
         \end{definition}
         
-        This KPI definition assumes it to be computed a posteriori, once the entire process execution has been completed and a complete set of traces is available. KPI definitions aim to be generic to account for all possible domains. The KPI value may be updated after each execution or it may only be known after the completion. An example of a KPI function is presented here:
+        This KPI definition assumes it to be computed a posteriori, once the entire process execution has been completed and a complete set of traces is available. KPI definitions aim to be generic to account for all possible domains. The KPI value may be updated after each execution or it may only be known after the completion. The KPI used throughout this thesis is the following:
 
         \begin{description}
-            \item[Remaining Time] The KPI function provides a measure of the amount of time left before the process execution is complete. It is defined as the difference between the timestamp of the final event in the process execution, $e_n$ and the last occurred event $e_i$: $\mathcal{T}_{remaining}(\tau,i) = \pi_{time}(e_n)-\pi_{time}(e_i)$
+            \item[Remaining Time to an Activity] Given a target activity $a^\ast\in A$, let $e_n$ be the last event of $\tau$ with $\pi_{act}(e_n)=a^\ast$; the trace is considered complete once $e_n$ occurs, and any later events are discarded. The KPI measures the time left until $e_n$ after the $i$-th event, for $1\leq i<n$:
+            $\mathcal{T}_{remaining}(\tau,i) = \max\bigl(0,\ \pi_{time}(e_n)-\pi_{time}(e_i)\bigr)$.
+            In this thesis $a^\ast$ is PayOrder, PackageDelivered, Depart, LoadToVehicle or EvaluateTruckExit, depending on the KPI (Chapter \ref{chp:models}).
         \end{description}
         
-        The formal definition of the prediction problem on single-id event logs is.
+        The formal definition of the prediction problem on single-id event logs is as follows:
 
         \begin{definition}[Prediction Problem on Single-ID Event Logs \cite{galanti2023a}]
         \label{def:sing_id_pred_prob}
         Let $L = (E, Tr, A, C, \pi_{time}, \pi_{act}, \pi_{att})$ be a single-id event log.
-        Let $\mathcal{T}_L$ be a KPI function defined for the process execution.\\
-        Let $\tau=\langle e_1,...,e_k \rangle$ be a trace of a running process execution\\ which will eventually complete as $\tau_T=\langle e_1,...,e_k,e_{k+1},...,e_n \rangle$\\
-        The prediction problem can be formulated as forecasting the value of $\mathcal{T}_L(\tau_T,i)$ for all $k<i\leq n$.
+        Let $\mathcal{T}_L$ be a KPI function defined for the process execution.
+        Let $\tau=\langle e_1,\dots,e_k \rangle$ be a trace of a running process execution which will eventually complete as $\tau_T=\langle e_1,\dots,e_k,e_{k+1},\dots,e_n \rangle$.
+        The prediction problem can be formulated as forecasting the value of $\mathcal{T}_L(\tau_T,k)$, whose computation depends on the still unknown suffix $\langle e_{k+1},\dots,e_n\rangle$.
         \end{definition}
         
     \section{Object-centric event logs}
@@ -94,11 +96,13 @@
 
         \begin{definition}[Object-Centric Event Log \cite{adams2022} \cite{deleonieVolpato}]
         \label{def:ocel}
-        Let $T$ be the universe of event timestamps.
+        Let $T$ be the universe of event timestamps and $\mathcal{Q}$ the universe of qualifiers describing relationships among entities.
         An object-centric event log is a tuple
-        $L \; = \; (E, O, OT, A, C, AV, CT, \pi_{atype}, \pi_{otype}, \pi_{act}, \pi_{time}, \pi_{eatt}, \pi_{oatt}, E2O, O2O, \pi_{trace})$ 
+        \begin{multline*}
+        L = (E, O, OT, A, C, AV, CT, \pi_{atype}, \pi_{otype}, \pi_{act}, \pi_{time},\\ \pi_{eatt}, \pi_{oatt}, E2O, O2O, \pi_{trace})
+        \end{multline*}
         such that:
-        \begin{itemize} 
+        \begin{itemize}
         \item Set $E \subseteq \mathcal{E}$ where $\mathcal{E}$ is the universe of events,
         \item set $O \subseteq \mathcal{O}$ where $\mathcal{O}$ is the universe of objects,
         \item set $OT \subseteq \mathcal{OT}$ where $\mathcal{OT}$ is the universe of object types,
@@ -112,9 +116,9 @@
         \item $\pi_{time}: E \to T$ is a function associating each event to its corresponding timestamp
         \item $\pi_{eatt}: E\times C \nrightarrow AV$ is a function that assigns values to event attributes
         \item $\pi_{oatt}: O\times C \nrightarrow AV$ is a function that assigns values to object attributes
-        \item $E2O \subseteq E \times \mathcal{Q} \times O$ where $\mathcal{Q}$ represents the universe of qualifiers describing relationships among entities,
-        \item $O2O \subseteq O \times \mathcal{Q} \times O$ where $\mathcal{Q}$ represents the universe of qualifiers describing relationships among entities,
-        \item $\pi_{trace}: O \to E^*$ is a function that maps each object to a sequence of events such that for every object $o \in O, \pi_{trace}(o)=\langle e_1,...,e_n \rangle$ where $\forall_i \in \{1,...,n-1\}$ $\pi_{time}(e_i)\leq \pi_{time}(e_{i+1})$ and $\forall_i \in \{1,...,n\}$ $\exists_s \in \mathcal{Q}: (e_i, s, o) \in E2O$ where $\mathcal{Q}$ represents the universe of qualifiers describing relationships among entities and $\{e_1,...,e_n\} = \{e\in E \mid \exists s\in\mathcal{Q}: (e,s,o)\in E2O\}$ is the complete set of events related to $o$.
+        \item $E2O \subseteq E \times \mathcal{Q} \times O$ is the set of qualified event-to-object relationships, 
+        \item $O2O \subseteq O \times \mathcal{Q} \times O$ is the set of qualified object-to-object relationships,
+        \item $\pi_{trace}: O \to E^*$ is a function that maps each object $o \in O$ to the sequence $\pi_{trace}(o)=\langle e_1,\dots,e_n \rangle$ of all events related to it, ordered by time: $\{e_1,\dots,e_n\} = \{e\in E \mid \exists s\in\mathcal{Q}: (e,s,o)\in E2O\}$ and $\pi_{time}(e_i)\leq \pi_{time}(e_{i+1})$ for all $i \in \{1,\dots,n-1\}$.
         \end{itemize}
         \end{definition}
         The relationships between objects in an OCEL can be expressed in the form of a graph built around the relationship that exists between events, objects to the events and the objects amongst themselves.
@@ -122,22 +126,39 @@
         \begin{definition}[Event-Object Graph \cite{adams2022} \cite{deleonieVolpato}]
         \label{def:ev_ob_graph}
             Let $L$ be an object-centric event log as defined in Definition \ref{def:ocel}.
-            The event-object graph $OG_L=(O \cup E,I)$ is an undirected graph where the set of undirected edges is defined as $I = \{\{x,s,y\} \mid (x,s,y)\in E2O\cup O2O \lor (y,s,x)\in E2O\cup O2O\}$
+            The event-object graph $OG_L=(O \cup E,I)$ is an undirected graph whose edges are qualified unordered node pairs, $I = \bigl\{ (\{x,y\}, s) \mid (x,s,y)\in E2O\cup O2O \bigr\}$. For readability, an edge $(\{x,y\},s)$ is written $\{x,s,y\}$ in the remainder of this thesis.
         \end{definition}
         
-        To represent the complexity of the recently defined event-object graph it is necessary to use a structure that can properly handle different node and event relationships. That is why heterogeneous graphs were chosen. In line with Adams et al.'s work the process executions are induced through leading type extraction, where a process execution is constructed for each object of a chosen leading object type, which is defined as the viewpoint.
-        The distance between two nodes $n_1$ and $n_2$ within $OG_L$ is defined as $dist:O \cup E \times O \cup E \to \mathbb{N}_0$ where, for each pair, $n_1, n_2$ of nodes, $dist(n_1,n_2)= \infty$ if the nodes are not connected.
+        To represent the complexity of the recently defined event-object graph it is necessary to use a structure that can properly handle different node and event relationships. That is why heterogeneous graphs were chosen. In Adams et al.'s work process executions are induced through leading type extraction, where a process execution is constructed for each object of a chosen leading object type, which is defined as the viewpoint.
+        The distance between two nodes is the function $dist:(O\cup E)\times(O\cup E)\to\mathbb{N}_0\cup\{\infty\}$ that returns the length of the shortest path between $n_1$ and $n_2$ in $OG_L$, with $dist(n_1,n_2)=\infty$ if the nodes are not connected. 
 
         \begin{definition}[Process Executions \cite{adams2022} \cite{deleonieVolpato}]
         \label{def:proc_exec}
             Let $L$ be an event log as defined in Definition \ref{def:ocel}, let $OG_L=(O \cup E,I)$ be the corresponding event-object graph, let $\mathcal{OT}$ be the universe of object types, and let $\mathcal{V} \in \mathcal{OT}$ be a viewpoint.
-            For each object $o\in O$ such that $\pi_{otype}(o)=\mathcal{V}$, a process execution for $o$ is an undirected graph $(N,A)$ where $N=O'\cup E'$ where $O'$ is the set of objects assigned to $o$ and $E'$ is the set of events related to objects in $O'$:
-            - $O'=\{o''\in O$ $|\pi_{otype}(o'') \neq \mathcal{V} \land \forall_{o'\in O}$ $\pi_{otype}(o')=\mathcal{V} \implies dist(o', o'') > dist(o, o'')\}$
-            - $E' = \{e\in E$ $|\forall_{o'\in O}$ $\pi_{otype}(o')=\mathcal{V} \implies dist(e,o') > dist(e,o)\}$
-            Arcs are then defined as: $A=\{\{e, \top, e'\} | \exists_{o^*} \in O'$ $\langle e, e'\rangle \subseteq \pi_{trace}(o^*)\}\cup$ $\{\{a,s,b\}\in I$ $| a\in N, b \in N \}$
+            For each object $o\in O$ such that $\pi_{otype}(o)=\mathcal{V}$, a process execution for $o$ is an undirected graph $(N,A)$ where $N=O'\cup E'$, $O'$ is the set of objects assigned to $o$ (including $o$ itself) and $E'$ is the set of events assigned to $o$: 
+            \begin{itemize}
+            \item $O'=\{o\}\cup\{o''\in O \mid \pi_{otype}(o'') \neq \mathcal{V} \land \forall o'\in O\setminus\{o\}:\ \pi_{otype}(o')=\mathcal{V} \implies dist(o', o'') > dist(o, o'')\}$ 
+            \item $E' = \{e\in E \mid \forall o'\in O\setminus\{o\}:\ \pi_{otype}(o')=\mathcal{V} \implies dist(e,o') > dist(e,o)\}$ 
+            \end{itemize}
+            Arcs are then defined as: $A=\{\{e, \top, e'\} \mid \exists o^* \in O',\ \exists i:\ \pi_{trace}(o^*)_i=e \land \pi_{trace}(o^*)_{i+1}=e'\}\cup\{\{a,s,b\}\in I \mid a\in N, b \in N \}$, i.e.\ two events are linked when one directly follows the other in the trace of some object of the execution.
         \end{definition}
-        
-        Each process execution derived from this definition is a connected component of the full OCEL graph. The dataset used for predictive analysis ends up as a list of distinct components rather than one interconnected graph.
+
+        Definition \ref{def:proc_exec} assigns each event and object to its closest viewpoint object. The datasets of this thesis are instead extracted by a bounded traversal of the object-to-object relationships starting from each viewpoint object, which is formalized next.
+
+        \begin{definition}[Process Execution by Bounded Object Traversal]
+        \label{def:proc_exec_impl}
+            Let $L$, $OG_L$ and $\mathcal{V}$ be as in Definition \ref{def:proc_exec}, let $U\subseteq OT$ the set of object types owned by a single execution (with $\mathcal{V}\in U$), let $d\in\mathbb{N}_0$ be a traversal depth, and write $o_1 \sim o_2$ when $(o_1,s,o_2)\in O2O$ or $(o_2,s,o_1)\in O2O$ for some $s\in\mathcal{Q}$. For a viewpoint object $o$, let
+            \begin{itemize}
+            \item $O_0=\{o\}\cup\{o'' \mid \exists s: (o,s,o'')\in O2O\}\cup\{o'' \mid \exists s: (o'',s,o)\in O2O \land \pi_{otype}(o'')\in U\}$, and let $PT=\{\pi_{otype}(x) \mid x\in O_0\}$ be its private object types;
+            \item $O_j = O_{j-1}\cup\{o'' \mid \pi_{otype}(o'')\in U \land (\pi_{otype}(o'')=\mathcal{V}\implies o''=o) \land \exists o'\in O_{j-1}: o'\sim o''\}$ for $j=1,\dots,d$;
+            \item $E'=\{e\in E \mid \exists o'\in O_d,\ s\in\mathcal{Q}: (e,s,o')\in E2O\}$;
+            \item $O'=\{o''\in O \mid (o''\in O_d \lor \pi_{otype}(o'')\notin PT) \land \exists e\in E', s\in\mathcal{Q}: (e,s,o'')\in E2O\}$.
+            \end{itemize}
+            The process execution for $o$ is $(N,A)$ with $N=O'\cup E'$ and $A$ defined as in Definition \ref{def:proc_exec}, where the event-to-event arcs range over every $o^*\in O'$. Objects whose types are not private (for example customers or products) are shared, and so are the events that touch objects of several executions.
+        \end{definition}
+
+        In the experiments, $U$ and $d$ are set per dataset in Chapter \ref{chp:models}, and for CargoPickup\_IoT a truck's events are additionally restricted to the time window in which the truck is assigned to the pickup plan.
+        Each process execution derived from these definitions is a connected subgraph of $OG_L$. Executions may share objects and events, so the dataset used for predictive analysis is a list of these subgraphs rather than a partition of one interconnected graph.
         The use of a heterogeneous graph structure to represent process executions eliminates the need for feature aggregation. In past homogeneous representations, it was necessary to condense the information provided by interacting objects into the event nodes, the only node type present in the graph. By allowing for multiple node types each object and event can preserve its individual characteristics as well as provide information that may have been difficult to properly aggregate before. 
 
         As stated in \ref{def:sing_id_pred_prob} the goal of a predictive process is to infer the value of a KPI function when the process execution is at an intermediate state. Therefore, the definition of the object-centric process prediction problem requires the introduction of the concept of a prefix of a process execution.
@@ -145,21 +166,24 @@
         \begin{definition}[Prefix of a Process Execution \cite{deleonieVolpato}]
         \label{def:prefix}
             Let $L$ be an object-centric event log as defined in Definition \ref{def:ocel} and $T$ the universe of timestamps for the events in $L$. Let $P$ be the universe of potential process executions from $L$. The function $Prefix:P\times T \to P$ returns a snapshot of process executions. Given a timestamp $t$ and a process execution $p\in P$, $Prefix(p,t)$ returns a snapshot of $p$ at time $t$. Formally, given a process execution $p=(N,A),$ $Prefix(p,t)=(N',A')$ where $N'=E'\cup O'$ with:
-            - $E' = \{e \in E\cap N$ $|\pi_{time}(e)\leq t\}$
-            - $O' = \{o \in O\cap N$ $|\exists e \in \pi_{trace}(o) : \pi_{time}(e) \leq t\}$
-            - $A' = \{(a,s,b) \in A$ $|a \in N', b \in N'\}$
+            \begin{itemize}
+            \item $E' = \{e \in E\cap N \mid \pi_{time}(e)\leq t\}$
+            \item $O' = \{o \in O\cap N \mid \exists e \in \pi_{trace}(o) : \pi_{time}(e) \leq t\}$
+            \item $A' = \{\{a,s,b\} \in A \mid a \in N', b \in N'\}$
+            \end{itemize}
         \end{definition}
         
-        Given this definition a prefix obtained from a timestamp $t$ includes in it only objects and events that have already occurred. Each prefix $\overline{p}$ is a subgraph of $p$ and is still considered a process execution. With prefixes properly defined a formal definition of object-centric KPIs and the problem of object-centric process prediction will now be provided.
+        Given this definition a prefix obtained from a timestamp $t$ includes in it only objects and events that have already occurred. Each prefix $p'$ is a subgraph of $p$ and is still considered a process execution. In this thesis one prefix is built per event of $p$ that strictly precedes the target event $e_n$ of the KPI, adding events one at a time in timestamp order, so the target event itself is never part of a prefix.
+        With prefixes properly defined a formal definition of object-centric KPIs and the problem of object-centric process prediction will now be provided.
 
         \begin{definition}[Object-Centric KPI Function \cite{deleonieVolpato}]
         \label{def:ocel_kpi}
-        Let $L$ be an object-centric event log as defined in Definition \ref{def:ocel}, $T$ the universe of timestamps for the events in $L$ and let $P$ be the universe of potential process executions from $L$. An Object-Centric KPI is a function $K: P \times T \nrightarrow \mathcal{W}_{ko}$ such that, given any process execution $p\in P$, it returns a vector $K(p,t)$ of the KPI values at time $t$.
+        Let $L$ be an object-centric event log as defined in Definition \ref{def:ocel}, $T$ the universe of timestamps for the events in $L$, $P$ the universe of potential process executions from $L$, and $\mathcal{W}_k$ a set of possible KPI values. For $p\in P$, let $O_{\mathcal{V}}(p)$ be the viewpoint objects among its nodes. An Object-Centric KPI is a function $K: P \times T \nrightarrow \mathcal{W}_{k}^{*}$ that, given $p\in P$ and $t\in T$, returns one KPI value in $\mathcal{W}_k$ for each viewpoint object $o\in O_{\mathcal{V}}(p)$; $K(p,t)[o]$ denotes the value for $o$. For the remaining-time KPIs of this thesis $\mathcal{W}_k=\mathbb{R}_{\geq 0}$.
         \end{definition}
 
         \begin{definition}[Prediction Problem on Object-Centric Event Logs \cite{adams2022} \cite{deleonieVolpato}]
         \label{def:pred_prob}
-            Let $P$ be the universe of potential process executions and $p$ be a complete process execution, and let $p'$ be the prefix of $p$ at time $t$ such that $p' = Prefix(p,t)$. The prediction problem on Object-Centric Event Logs can be formulated as computing the value of $K(p',t)$ where the computation of $K(p',t)$  may depend on the full execution of $p$ beyond $t$. Therefore, its computation requires the estimation of key elements within the structure of $p$.
+            Let $P$ be the universe of potential process executions and $p$ be a complete process execution, and let $p'$ be the prefix of $p$ at time $t$ such that $p' = Prefix(p,t)$. The prediction problem on Object-Centric Event Logs can be formulated as computing the value of $K(p,t)$ from $p'$ alone, where the computation of $K(p,t)$ depends on the full execution of $p$ beyond $t$. Therefore, its computation requires the estimation of key elements within the structure of $p$.
         \end{definition}
         
     \section{Predictive process monitoring on object-centric processes}
@@ -171,7 +195,7 @@
         The prediction technique also requires the definition of a trace-to-instance encoding function $\rho:P \to \mathcal{X}$ which maps each trace (or process execution) $p$, or a prefix $p'$ of it, to an element $\rho(p)\in \mathcal{X}$.
 
         The prediction model is then trained on a data set $\mathcal{D}$ created from an object-centric event log $L$.
-        $\mathcal{D}$ is composed of a series of distinct pairs $(x,y)\in (\mathcal{X} \times \mathcal{Y})$, where $x=\rho(p')$ and $y=K(p',t)$ computed for each prefix $p'$ of each trace $p\in P$. The resulting prediction model can be abstracted as an oracle function $\Phi_{\mathcal{D}}:\mathcal{X} \to \mathcal{Y}$ \cite{galantiDeleoni2024}
+        $\mathcal{D}$ is a multiset of pairs $(x,y)\in (\mathcal{X} \times \mathcal{Y})$, where $x=\rho(p')$ and $y=K(p,t)$ computed for each prefix $p'=Prefix(p,t)$ of each process execution $p\in P$. The resulting prediction model can be abstracted as an oracle function $\Phi_{\mathcal{D}}:\mathcal{X} \to \mathcal{Y}$ \cite{galantiDeleoni2024}.
 
         Although the use of GNNs for predictive process monitoring tasks using OCELs has provided mixed results regarding their accuracy when compared to more traditional models, the trade-off for maintaining the underlying graph structure is worth it in terms of explainability \cite{galantiDeleoni2024} \cite{smit2024}. By maintaining the original OCEL structure intact, the explainability layer can be provided with a more complete view of the information driving the predictions, offering the end user a more holistic understanding of how it's being processed.
 
@@ -181,10 +205,32 @@
 
         \begin{definition}[Message Passing Mechanism in Graph Neural Networks \cite{khemani2024}]
         \label{def:GNN}
-            Let $n$ be the number of iterations, $u$ a given node, $g$ the node's message, $AGGREGATE$ and $UPDATE$ differentiable functions, and $m_{\mathcal{N}(u)}^{(n)}$ be the aggregated message from $u$'s graph neighborhood $\mathcal{N}(u)$
-            $g_u^{(n+1)} = UPDATE^{(n)}(g_u^{(n)},AGGREGATE^{(n)}\newline(g_v^{(n)},\forall_v \in \mathcal{N}(u)))$
-                            $=UPDATE^{(n)}(g_u^{(n)},m_{\mathcal{N}(u)}^{(n)})$
+            Let $k$ be the iteration index and $u$ a given node with message (embedding) $g_u^{(k)}$ at iteration $k$. Let $\mathrm{AGGREGATE}^{(k)}$ and $\mathrm{UPDATE}^{(k)}$ be differentiable functions, and let $m_{\mathcal{N}(u)}^{(k)}$ be the aggregated message from the graph neighborhood $\mathcal{N}(u)$ of $u$. Then
+            \begin{align*}
+            g_u^{(k+1)} &= \mathrm{UPDATE}^{(k)}\Bigl(g_u^{(k)},\ \mathrm{AGGREGATE}^{(k)}\bigl(\{\!\{g_v^{(k)} : v\in\mathcal{N}(u)\}\!\}\bigr)\Bigr)\\
+                        &= \mathrm{UPDATE}^{(k)}\bigl(g_u^{(k)},\ m_{\mathcal{N}(u)}^{(k)}\bigr),
+            \end{align*}
+            where $\{\!\{\cdot\}\!\}$ denotes a multiset, so the aggregation is invariant to the order of the neighbors.
         \end{definition}
+
+        The model used in this thesis is the Heterogeneous Graph Transformer (HGT) \cite{hu2020}, which instantiates the aggregation and update functions with type-specific attention. The following definition follows the implementation used in the experiments (PyTorch Geometric's \texttt{HGTConv}).
+
+        \begin{definition}[Heterogeneous Graph Transformer Layer \cite{hu2020}]
+        \label{def:hgt}
+            Let $\tau(u)$ be the type of node $u$, $\phi(e)$ the type of edge $e=(v,u)$, $d$ the hidden dimension and $h$ the number of attention heads, with $d_h=d/h$. For each head $i\in\{1,\dots,h\}$, let $K^i_{\tau}, Q^i_{\tau}, V^i_{\tau}$ be node-type-specific linear maps to $\mathbb{R}^{d_h}$, $W^{K,i}_{\phi}, W^{V,i}_{\phi}\in\mathbb{R}^{d_h\times d_h}$ edge-type-specific matrices and $\mu^i_{\phi}\in\mathbb{R}$ a learnable prior per edge type. One layer computes, for every incoming edge $e=(v,u)$,
+            \begin{align*}
+            \alpha^i(e) &= \operatorname*{softmax}_{e'=(v',u)}\Bigl(\frac{\mu^i_{\phi(e)}}{\sqrt{d_h}}\ \bigl\langle K^i_{\tau(v)}(g_v)\,W^{K,i}_{\phi(e)},\ Q^i_{\tau(u)}(g_u)\bigr\rangle\Bigr),\\
+            \tilde g_u &= \big\Vert_{i=1}^{h}\ \sum_{e=(v,u)} \alpha^i(e)\ V^i_{\tau(v)}(g_v)\,W^{V,i}_{\phi(e)},\\
+            g_u^{(k+1)} &= \beta_{\tau(u)}\,M_{\tau(u)}\bigl(\mathrm{GELU}(\tilde g_u)\bigr) + \bigl(1-\beta_{\tau(u)}\bigr)\,g_u^{(k)},
+            \end{align*}
+            where the softmax runs over all edges entering $u$ regardless of their type, $\Vert$ denotes concatenation, $M_{\tau}$ is a node-type-specific linear map and $\beta_{\tau}=\mathrm{sigmoid}(b_{\tau})$ a learnable skip weight per node type.
+        \end{definition}
+
+        The full model first projects the raw features of every node type to the hidden dimension, then applies $L$ HGT layers, each followed by a PReLU activation, and finally predicts the KPI of the viewpoint node $v$ with a linear head:
+        \[
+        g_u^{(0)}=\mathrm{PReLU}\bigl(W_{\tau(u)}x_u+b_{\tau(u)}\bigr),\qquad
+        \Phi_z(p,X)[v]=w^{\top}g_v^{(L)}+b .
+        \]
         
     \section{Explanation on process predictions}
     \label{sec:dataset_explanations}
@@ -192,14 +238,23 @@
 
         The methods chosen reflect the current state of explainability approaches available for use on heterogeneous graph models. As explained in Section \ref{sec:rw_pert_exp} other methods were investigated but were not chosen because of either a lack of a publicly available code implementation or an inability to translate the explanation model into the currently used framework.
 
+        All explanations operate on standardized inputs. Every feature $l$ of node type $t$ and the target are z-normalized with training-set statistics, and predictions are mapped back to time units before being explained:
+        \[
+        \tilde X_t[k,l] = \frac{X_t[k,l]-\mu_{t,l}}{\sigma_{t,l}},\qquad
+        \tilde y=\frac{y-\mu_y}{\sigma_y},\qquad
+        \Phi(p,X) = \sigma_y\,\Phi_z(p,\tilde X)+\mu_y .
+        \]
+        Unless stated otherwise, $X$ below denotes the standardized features and $\Phi$ the de-normalized prediction. Consequently, setting a feature to $0$ substitutes its training-set mean rather than deleting it.
+
         \subsection{Perturbation-based analysis}
         \label{sec:dataset_perturb}
             The first methods used in the framework to provide an explanation on the model are perturbation-based. These methods quantify the impact of each element in the graph by measuring the difference between the model's original prediction and the model's prediction with an element, or a set of elements perturbed, or changed, in some measurable way. Through an iterative approach these methods are able to construct a subgraph that contains all the most important elements used by the model to provide a prediction. The proposed framework applies perturbation-based analysis on the model through a combination of two approaches: exhaustive Leave-One-Out analysis used to identify the most important nodes and edges in the input graph and then Shapley Values to provide an estimate of the impact the identified nodes have on the model's prediction in a physically meaningful magnitude. As explained in Section \ref{sec:rw_pert_exp} while the usage of Shapley Values is hindered by its computational expense this can be mitigated by reducing the explanation space (the set of features of the input) to which these method needs to be applied using LOO. The Leave-One-Out and Shapley Value implementations used for explaining the heterogeneous models will now be formalized.
 
             \begin{definition}[Leave-One-Out Perturbation]
             \label{def:LOO}
-                Let $p=(N,A)$ be a process execution with viewpoint node $v$, let $\Phi$ be the trained GNN model, let $X=\{x_j \mid v_j \in p\}$ be the set of feature vectors associated with the nodes of $p$, and let $\hat y = \Phi(p,X)$ be the baseline prediction for $v$. For a node $v_j \in p$ with feature vector $x_j \in X$, let $X^{-v_j}$ be the perturbed feature set obtained by replacing $x_j$ with the zero vector $\mathbf{0}$, leaving every other node's features and the structure of $p$ unchanged. The Leave-One-Out shift of $v_j$ is defined as
-                $\delta(v_j) = \hat{y} - \Phi(p,X^{-v_j})$
+                Let $p=(N,A)$ be a process execution with viewpoint node $v$, let $\Phi$ be the trained GNN model, let $X=\{x_j \mid v_j \in p\}$ be the set of feature vectors associated with the nodes of $p$, and let $\hat y = \Phi(p,X)[v]$ be the baseline prediction for $v$. For a node $v_j \in N$ with $v_j\neq v$ and feature vector $x_j \in X$, let $X^{-v_j}$ be the perturbed feature set obtained by replacing $x_j$ with the zero vector $\mathbf{0}$ (i.e.\ imputing the training mean of every feature of $v_j$), leaving every other node's features and the structure of $p$ unchanged. The Leave-One-Out shift of $v_j$ is defined as
+                $\delta(v_j) = \hat{y} - \Phi(p,X^{-v_j})[v]$.
+                For an arc $a\in A$, the shift is defined analogously with the arc deleted instead, $\delta(a)=\hat y-\Phi\bigl((N,A\setminus\{a\}),X\bigr)[v]$.
             \end{definition}
 
             LOO functions by masking a particular feature, this equates to setting its associated feature values to 0. This is fundamentally different from actually removing the feature from the graph and restructuring its form around that ablation. While this method for implementation was considered it was decided against because such a structural change would provide explanations on a graph structure that did not really exist within the universe of process executions and the associated prefixes, meaning the explanations would provide no real value to the stakeholder.
@@ -217,18 +272,38 @@
                 Where $\Pi(M)$ is the set of all permutations of $M$ and $Pre_{\pi}(v_j)$ is the set of elements preceding $v_j$ in permutation $\pi$.
             \end{definition}
 
-            The same overall definition can be applied when $M$ denotes a candidate set of arcs instead of nodes in order to quantify the importance of edges in the input graph.
+            The same definition applies when $M\subseteq A$ is a candidate set of arcs, with the value function $val(S)=\Phi\bigl((N, A\setminus(M\setminus S)), X\bigr)[v]$: arcs outside the coalition are deleted rather than zeroed. Because the message-passing implementation stores every undirected arc as two directed edges, one per message direction, each direction is treated as a separate element of $M$; the same convention applies to the arc-level LOO shift.
+
+            Two properties of the Shapley value make its relation to LOO explicit. The values of a candidate set add up to the total effect of removing it (efficiency), and the LOO shift is the single marginal contribution obtained for the coalition $S=M\setminus\{v_j\}$:
+            \[
+            \sum_{v_j\in M}\phi(v_j)=val(M)-val(\emptyset),\qquad
+            \delta(v_j)=val(M)-val(M\setminus\{v_j\}).
+            \]
+            LOO and Shapley therefore coincide when elements contribute independently and diverge when they substitute for or amplify each other.
 
             Since evaluating all $|M|!$ permutations of the input graph is too computationally expensive, $\phi(v_j)$ is approximated using Castro et al.'s ApproShapley algorithm, formalized as:
 
             \begin{definition}[ApproShapley Algorithm \cite{castro2009}]
             \label{def:Shapley_approx}
-                $\hat{\phi} = \frac{1}{R}\displaystyle \sum_{r=1}^{R}[val(Pre_{\pi_r}(v_j)\cup \{v_j\}) - val(Pre_{\pi_r}(v_j))]$
-                where $\pi_1,...,\pi_R$ are $R$ permutations of $M$ sampled uniformly at random, requiring $R \cdot |M|$ evaluations of $val$.
+                $\hat{\phi}(v_j) = \frac{1}{R}\displaystyle \sum_{r=1}^{R}[val(Pre_{\pi_r}(v_j)\cup \{v_j\}) - val(Pre_{\pi_r}(v_j))]$
+                where $\pi_1,\dots,\pi_R$ are $R$ permutations of $M$ sampled uniformly at random, requiring $R \cdot |M|$ evaluations of $val$. Because the marginal contributions along each sampled permutation telescope, $\hat\phi$ satisfies efficiency exactly.
             \end{definition}
 
             Through the application of LOO and Shapley Values the methodology can identify the key nodes and edges present in the graph and provide the end user with an explanation subgraph for the process execution, composed entirely of the elements that impact the model's prediction.
 
+            The same two steps also give a global view across many predictions. Element shifts are pooled by label, where a label is an event's activity, an object identifier or a node-type/feature pair, over the prefixes of a sample of test executions.
+
+            \begin{definition}[Global Pooled Importance]
+            \label{def:global_pool}
+                Let $\mathcal{P}$ be the prefixes of a sample of test executions and, for a label $\ell$, let $\mathrm{Occ}(\ell)$ be the set of its occurrences, i.e.\ the pairs $(p',v_j)$ with $p'\in\mathcal{P}$ and $v_j$ an element of $p'$ carrying label $\ell$. Each prefix has a weight $w(p')$, with $t_{\mathrm{el}}(p')$ the time elapsed since its execution started and $y(p')$ its true remaining time:
+                \begin{gather*}
+                \bar\delta(\ell)=\frac{1}{|\mathrm{Occ}(\ell)|}\sum_{(p',v_j)\in\mathrm{Occ}(\ell)} \frac{\delta_{p'}(v_j)}{w(p')},\\
+                w(p') = \begin{cases} 1 & \text{flat variant (hours)},\\ t_{\mathrm{el}}(p') + y(p') & \text{normalized variant (unitless)}.\end{cases}
+                \end{gather*}
+                The $k$ labels with the largest $|\bar\delta(\ell)|$ are selected, and the global value of each is $\bar\phi(\ell)=\frac{1}{|\mathcal{R}(\ell)|}\sum_{(p',v_j)\in\mathcal{R}(\ell)}\hat\phi_{p'}(v_j)/w(p')$, where each $\hat\phi_{p'}(v_j)$ is computed with Definition \ref{def:Shapley_approx} on a candidate set made of $v_j$ and up to five other elements of the same type in $p'$, and $\mathcal{R}(\ell)\subseteq\mathrm{Occ}(\ell)$ holds at most $r$ revisited occurrences. In the flat variant, $\mathcal{R}(\ell)$ is drawn uniformly without replacement from $\mathrm{Occ}(\ell)$. In the normalized variant, it holds one randomly chosen occurrence from each of up to $r$ distinct executions in which $\ell$ occurs, topped up with further occurrences from those same executions when $\ell$ occurs in fewer than $r$ executions.
+            \end{definition}
+
+            For feature labels, the shift is the feature-level LOO shift (one feature of one node set to $0$), the occurrences in each prefix are the five non-zero features with the largest absolute shift on the viewpoint node and on the node with the largest LOO shift, and the Shapley candidate set is the feature itself plus up to five other non-zero features of the same node. The normalized variant requires the true total duration of each execution and is therefore only available a posteriori.
 
             As explained in Section \ref{sec:rw_pert_exp} LOO and Shapley Values are the core explanation methods used for the framework, however, GNNExplainer is also available as a standalone comparison point to evaluate how good the chosen methods are against a different implementation.
 
@@ -241,6 +316,11 @@
             \end{definition}
             
             $MI$ thus quantifies the change in the probability of prediction $\hat{y}=\Phi(p,X)$ when a viewpoint node $v$'s computational graph is limited to the explanation subgraph $p_s$ and its node features are limited to $X_s$.
+            For a regression model this objective is replaced, as in the PyTorch Geometric implementation used here, by learning one real-valued mask $F_t$ per node type over the node features and minimizing
+            \[
+            \Bigl(\Phi_z\bigl(p,\{X_t\odot\sigma(F_t)\}_{t}\bigr)[v]-\Phi_z(p,X)[v]\Bigr)^2 + \sum_{t}\Bigl(\lambda_{1}\,\overline{\sigma(F_t)} + \lambda_{2}\,\overline{H\bigl(\sigma(F_t)\bigr)}\Bigr),
+            \]
+            where $\sigma$ is the sigmoid, $\odot$ the element-wise product, $\overline{\,\cdot\,}$ the mean over mask entries, $H(m)=-m\log m-(1-m)\log(1-m)$ the element-wise entropy and $\lambda_1=1$, $\lambda_2=0.1$ the library defaults. No edge mask is learned (see below).
 
             Although GNNExplainer is able to identify which nodes are structurally relevant to the model's prediction in a more efficient manner, the value of its learned mask is a [0,1]-bounded attention weight rather than a meaningful measure of the change in the prediction's outcome. Additionally, its current heterogeneous implementation cannot account for edge importance when applied on a natively heterogeneous model like the chosen HGT architecture. 
 
@@ -257,27 +337,30 @@
             The feature attribution scores can be formalized as follows.
 
             \begin{definition}[Feature Attribution Scores \cite{zhai2025}]
-            \label{def:feat_attr} 
-                Given a target node $v_i\in N$ and a target output $\hat{y_i} =\Phi(p,X)[v_i]$, the goal is to compute the attribution scores $S$ where $S = \{S_t\}_{t\in NT}$ and $S_t \in \mathbb{R}^{|N_t| \times |\mathcal{F}_t|}$ estimating the importance of every node and feature combination. Thus, the element $S_t[k,l]$ of the attribution score matrix provides an estimate of how much the $l-th$ feature of the $k-th$ node of type $t$, $X_t[k,l]$, affected the output $\hat{y}_i$.
+            \label{def:feat_attr}
+                Given a target node $v_i\in N$ and a target output $\hat{y}_i =\Phi_z(p,X)[v_i]$, the goal is to compute the attribution scores $S$ where $S = \{S_t\}_{t\in NT}$ and $S_t \in \mathbb{R}^{|N_t| \times |\mathcal{F}_t|}$ estimating the importance of every node and feature combination. Thus, the element $S_t[k,l]$ of the attribution score matrix provides an estimate of how much the $l$-th feature of the $k$-th node of type $t$, $X_t[k,l]$, affected the output $\hat{y}_i$. In this thesis the target node is always the viewpoint node, $v_i=v$, and the output is the standardized prediction, so attribution scores are expressed in standard deviations of the target (multiplying by $\sigma_y$ converts them to time units).
             \end{definition}
             
             In the work, two different gradient/feature-based methods are used for calculating the importance of each feature: Gradient ⋅ Input and Integrated Gradients. 
 
             \begin{definition}[Gradient ⋅ Input Explanation \cite{zhai2025}]
             \label{def:grad_input}
-                Given a trained model $\Phi$, a process execution $p=(N,A)$, a target node $v_i\in N$ and a target output $\hat{y}_i=\Phi(p,X)[v_i]$ the Gradient ⋅ Input feature attribution scores are defined as
-                $S_t^{G\cdot I}[k,l]=X_t[k,l]⋅\frac{\partial \hat{y}_i}{\partial X_t[k,l]}=X_t[k,l]⋅\frac{\partial \Phi(p,X)[v_i]}{\partial X_t[k,l]}$.
+                Given a trained model $\Phi$, a process execution $p=(N,A)$, a target node $v_i\in N$ and a target output $\hat{y}_i=\Phi_z(p,X)[v_i]$ the Gradient ⋅ Input feature attribution scores are defined as
+                $S_t^{G\cdot I}[k,l]=X_t[k,l]\cdot\frac{\partial \hat{y}_i}{\partial X_t[k,l]}=X_t[k,l]\cdot\frac{\partial \Phi_z(p,X)[v_i]}{\partial X_t[k,l]}$.
             \end{definition}
             
             The main advantages of the Gradient ⋅ Input method are its conceptual simplicity, its computational efficiency and its ability to provide an accurate capture of the behavior of the model around an input. However, its attributions may be unreliable if the function of the considered model saturates for a given input or if it is highly irregular and results in a problem of shattered gradients. Because of these problems The second chosen method, Integrated Gradients, is defined as follows.
 
             \begin{definition}[Integrated Gradients Explanation \cite{zhai2025}]
             \label{def:int_grad}
-                Given a trained model $\Phi$, a process execution $p=(N,A)$, a target node $v_i\in N$, a target output $\hat{y}_i=\Phi(p,X)[v_i]$ and a reference feature set $\overline X = \{\overline{X_t}\}_{t\in NT}$ the Integrated Gradients feature attribution scores are defined as
-                $S_t^{IG}[k,l]=(X_t[k,l]-\overline{X_t[k,l]}) \cdot \int_{\alpha=0}^{1} \:{\frac{\partial \Phi(p,\overline{X} + \alpha \cdot (X-\overline{X}))[v_i]}{\partial X_t[k,l]}}d \alpha$.
+                Given a trained model $\Phi$, a process execution $p=(N,A)$, a target node $v_i\in N$, a target output $\hat{y}_i=\Phi_z(p,X)[v_i]$ and a reference feature set $\overline X = \{\overline{X}_t\}_{t\in NT}$ the Integrated Gradients feature attribution scores are defined as
+                \[
+                S_t^{IG}[k,l]=(X_t[k,l]-\overline{X}_t[k,l]) \cdot \int_{\alpha=0}^{1} \frac{\partial \Phi_z(p,\overline{X} + \alpha \cdot (X-\overline{X}))[v_i]}{\partial X_t[k,l]}\,d \alpha .
+                \]
+                The scores satisfy completeness, $\sum_{t,k,l}S_t^{IG}[k,l]=\Phi_z(p,X)[v_i]-\Phi_z(p,\overline X)[v_i]$.
             \end{definition}
             
-            The Integrated Gradients method solves the problems of the Gradient ⋅ Input method by not only considering the gradient at the explained input instance, but rather, by calculating an aggregate gradient on the path from some suitable reference to the current input. In the experiments, a baseline feature set $\overline{X}$ is used. $\overline{X}$ is obtained by zeroing every feature of the same graph $p$, based on recommendations shown in the work of Sundararajan et al. \cite{sundararajan2017}. 
+            The Integrated Gradients method solves the problems of the Gradient ⋅ Input method by not only considering the gradient at the explained input instance, but rather, by calculating an aggregate gradient on the path from some suitable reference to the current input. In the experiments, a baseline feature set $\overline{X}$ is used. $\overline{X}$ is obtained by zeroing every feature of the same graph $p$, based on recommendations shown in the work of Sundararajan et al. \cite{sundararajan2017}.
 
         \subsection{Counterfactual explanations}
         \label{sec:dataset_cf}
@@ -289,11 +372,12 @@
 
             \begin{definition}[Subgraph Dissimilarity \cite{zhai2025}]
             \label{def:dissim}
-                Let $p=(N,A)$ and $p'=(N',A')$ be two process executions with node-type sets $N_t\subseteq N$, $N'_{t}\subseteq N'$ and feature matrices $X_t, X'_t$ where $NT=OT\cup {ev}$.
+                Let $p=(N,A)$ and $p'=(N',A')$ be two process executions with node-type sets $N_t\subseteq N$, $N'_{t}\subseteq N'$ and feature matrices $X_t, X'_t$ where $NT=OT\cup \{ev\}$. % FIX #23
                 Let $\pi_{ntype}:N\to NT$ extend $\pi_{otype}$ to event nodes, such that $\pi_{ntype}(n) = \pi_{otype}(n)$ for $n\in O'$ and $\pi_{ntype}(n)=ev$ for $n\in E'$.\\
-                And let $ET_p = \{(\pi_{ntype}(a),s,\pi_{ntype}(b)) \mid \{a,s,b\} \in A\}$ be the set of edge types occurring in $p$, with $ET_{p'}$ as its analogous definition for $p'$. 
+                And let $ET_p = \{(\pi_{ntype}(a),s,\pi_{ntype}(b)) \mid \{a,s,b\} \in A\}$ be the set of edge types occurring in $p$, with $ET_{p'}$ as its analogous definition for $p'$.
                 The dissimilarity between $p$ and $p'$ is
-                $D(p,p')=d_{feat}(p,p') + d_{type}(p,p') + d_{edge}(p,p') + d_{struct}(p,p')$
+                $D(p,p')=d_{feat}(p,p') + d_{type}(p,p') + d_{edge}(p,p') + d_{struct}(p,p')$,
+                with the four components given in Definitions \ref{def:feat_dissim}--\ref{def:struct_dissim}.
             \end{definition}
             
             Since each element of the original definition needed to be adapted to better account for the fact that the process executions contain multiple node types, with multiple of them possibly repeating in the same trace each element is given its own proper definition rather than overload definition \ref{def:dissim}.
@@ -302,14 +386,13 @@
 
             \begin{definition}[Feature Dissimilarity Between Graphs \cite{zhai2025}]
             \label{def:feat_dissim}
-            For each type $t$ with $N_t,N'_t \neq \emptyset$ and each node $k\in N_t$, let
-            \begin{itemize} 
-            \item $\ell_t(k)=\frac{1}{|N'_t|}\displaystyle\sum_{j\in N'_t} \frac{||X_t[k,:]-X'_t[j,:]||_2}{\overline{||X'_t||}+ ||X_t[k,:]||_2+\epsilon}$
-            \item $c_t(k)=1-\frac{1}{2}(1+ \frac{1}{|N'_t|} \displaystyle\sum_{j \in N'_t}\cos(X_t[k,:], X'_t[j,:]))$ where $\overline{||X'_t||}$ is the mean row-norm of $X'_t$ and $\epsilon$ is a small constant preventing division by 0.
+            Let $NT_{shared}=\{ t\in NT \mid N_t \neq \emptyset \land N'_t\neq \emptyset\}$ be the node types present in both graphs, including the viewpoint type, let $\overline{\lVert X'_t\rVert}=\frac{1}{|N'_t|}\sum_{j\in N'_t}\lVert X'_t[j,:]\rVert_2$ be the mean row norm of $X'_t$, and let $\epsilon$ be a small constant preventing division by 0. For each $t\in NT_{shared}$ and each node $k\in N_t$, let
+            \begin{itemize}
+            \item $\ell_t(k)=\frac{1}{|N'_t|}\displaystyle\sum_{j\in N'_t} \frac{\lVert X_t[k,:]-X'_t[j,:]\rVert_2}{\overline{\lVert X'_t\rVert}+ \lVert X_t[k,:]\rVert_2+\epsilon}$
+            \item $c_t(k)=1-\frac{1}{2}\Bigl(1+ \frac{1}{|N'_t|} \displaystyle\sum_{j \in N'_t}\cos(X_t[k,:], X'_t[j,:])\Bigr)$.
             \end{itemize}
-            $d_{feat}(p,p')=\frac{1}{|NT_{shared}|}\displaystyle\sum_{t\in NT_{shared}} \frac{1}{|N_t|} \displaystyle\sum_{k\in N_t} \frac{\ell_t(k) + c_t(k)}{2}$
-            where
-              $NT_{shared}=\{ t\in NT \mid N_t \neq \emptyset \land N'_t\neq \emptyset\}$
+            Then
+            $d_{feat}(p,p')=\frac{1}{|NT_{shared}|}\displaystyle\sum_{t\in NT_{shared}} \frac{1}{|N_t|} \displaystyle\sum_{k\in N_t} \frac{\ell_t(k) + c_t(k)}{2}$, and $d_{feat}(p,p')=0$ if $NT_{shared}=\emptyset$.
             \end{definition}
 
             \begin{definition}[Node Type Dissimilarity Between Graphs \cite{zhai2025}]
@@ -323,7 +406,7 @@
             \begin{definition}[Edge Type Dissimilarity Between Graphs \cite{zhai2025}]
             \label{def:edge_dissim}
                 $d_{edge}(p,p')=1-\frac{\sum_{r\in ET_p\cup ET_{p'}}\min(m_r,m'_r)}{\sum_{r\in ET_p\cup ET_{p'}}\max(m_r,m'_r)}$
-                where $m_r, m'_r$ are the number of edges of type $r$ in $p$ and $p'$ respectively.
+                where $m_r, m'_r$ are the number of edges of type $r$ in $p$ and $p'$ respectively. Counting both directions of every arc doubles all counts and leaves the value unchanged.
             \end{definition}
             
             A final difference is that Zhai et al. define the structure dissimilarity metric as the unnormalized absolute difference in node count between the two graphs. Since this is already given by the node type dissimilarity this dissimilarity is instead defined over total edge count, normalized by the larger graph's edge count for scale invariance.
@@ -333,29 +416,43 @@
             $d_{struct}(p,p')=\frac{||A| - |A'||}{\max(|A|,|A'|,1)}$
             \end{definition}
             
-            Each component is bounded in $[0,1]$, so $D(p,p')\in [0,4]$. This dissimilarity is not a true distance metric as it is not symmetric: $D(p,p')\neq D(p',p)$, because the feature component treats the nodes of the first argument as seeds compared to the second.
+            Each component is bounded in $[0,1]$, so $D(p,p')\in [0,4]$. This dissimilarity is not a true distance metric. It is not symmetric in general: $D(p,p')$ and $D(p',p)$ may differ, because the feature component treats the nodes of the first argument as seeds compared to the second.
+
+            A counterfactual for a query prefix $p'$ is then selected among the test prefixes by minimizing this dissimilarity, subject to the model predicting a sufficiently different outcome (Chapter \ref{chp:models} describes the selection procedure):
+            \begin{gather*}
+            \mathrm{CF}(p') = \operatorname*{arg\,min}_{q'\in\mathcal{C}(p')} D(p',q'),\\
+            \mathcal{C}(p')=\bigl\{q' \mid \Phi(q')\in B(p'),\ |\Phi(q')-\Phi(p')|\geq\Delta_{\min},\ \bigl||E'_{q'}|-|E'_{p'}|\bigr|\leq\kappa\bigr\},
+            \end{gather*}
+            where $q'$ ranges over the test prefixes other than $p'$, $B(p')$ is the target band of predicted values (by default the side of $\Phi(p')$ opposite to the query, beyond the first or third quartile of the candidates' predictions), $\Delta_{\min}$ is the minimum meaningful difference chosen by the user and $\kappa$ a prefix-depth tolerance that is widened until enough candidates exist. The $n$ candidates with the smallest $D$ are reported.
 
         \subsection{Explanation-quality metrics}
         \label{sec:dataset_metrics}
             As explained in Section \ref{sec:rw_exp_metrics} an explanation's effectiveness can be evaluated through the use of metrics. These metrics are designed to not rely on the existence of a ground-truth explanation against which they can be compared, since real-world applications will typically not have them. A formalization of the metrics used to evaluate the explanations provided by the methodology is now provided.
 
-            Fidelity is a metric used to assess whether an explanation's detected input node features are capable of describing the information. In theory, if a model is provided with a version of the input graph with the features identified as important removed it should show a considerable drop in accuracy. This is represented by the $Fidelity^+$ value. On the other hand, if the identified features are the only elements of the graph that are provided then the model's prediction should remain fairly consistent. This measure is referred to as $Fidelity^-$. Characterization is a value bounded in $[0,1]$ which provides an overview of the relationship between the two fidelity values. A characterization value closer to 1 indicates an overall more reliable explanation for the model. The following formalization adapts the fidelity metric surveyed by Nandan et al. \cite{nandan2025} to this thesis's regression setting.
+            Fidelity is a metric used to assess whether an explanation's detected input elements are capable of describing the information the model uses. In theory, if a model is provided with a version of the input graph with the elements identified as important removed its prediction should change considerably. This is represented by the $Fidelity^+$ value. On the other hand, if the identified elements are the only parts of the graph that are provided then the model's prediction should remain fairly consistent. This measure is referred to as $Fidelity^-$. Characterization is a value bounded in $[0,1]$ which provides an overview of the relationship between the two fidelity values. A characterization value closer to 1 indicates an overall more reliable explanation for the model. The following formalization adapts the fidelity metric surveyed by Nandan et al. \cite{nandan2025} to this thesis's regression setting.
 
             \begin{definition}[Fidelity Metric of an Explanation \cite{nandan2025}]
             \label{def:fidelity}
-            Let $m$ denote the explanation for a model $\Phi$, let $p^{-m},X^{-m}$ denote a process execution $p$ with $m$'s features zeroed out, and $p^m,X^m$, denote $p$ with everything except $m$ zeroed out.
-            $Fidelity^+(m) = |\hat{y}_i-\Phi(p^{-m},X^{-m})[v_i]|$
-            $Fidelity^-(m) = |\hat{y}_i-\Phi(p^{m},X^{m})[v_i]|$
-            $Characterization(m)=\frac{Fidelity^+(m)}{Fidelity^+(m)+Fidelity^-(m)}$
+            Let $m=(m_N,m_A)$ be an explanation for a model $\Phi$ on a process execution $p=(N,A)$, with $m_N\subseteq N$ the explanation nodes, which always include the viewpoint node $v$, and $m_A\subseteq A$ the explanation arcs. Let $(p^{-m},X^{-m})$ be $p$ with the features of every node in $m_N$ set to $\mathbf{0}$ and the arcs $m_A$ deleted, and let $(p^{m},X^{m})$ be $p$ with the features of every node in $N\setminus m_N$ set to $\mathbf{0}$ and the arcs $A\setminus m_A$ deleted. With $\hat y=\Phi(p,X)[v]$, expressed in hours,
+            \[
+            Fidelity^+(m) = \bigl|\hat{y}-\Phi(p^{-m},X^{-m})[v]\bigr|,\qquad
+            Fidelity^-(m) = \bigl|\hat{y}-\Phi(p^{m},X^{m})[v]\bigr|,
+            \]
+            \[
+            Characterization(m)=\begin{cases}\dfrac{Fidelity^+(m)}{Fidelity^+(m)+Fidelity^-(m)} & \text{if } Fidelity^+(m)+Fidelity^-(m)>0,\\[4pt] 0 & \text{otherwise.}\end{cases}
+            \]
             \end{definition}
+
+            The characterization used here is adapted rather than taken verbatim from the literature. The usual characterization score is a weighted harmonic mean of $Fidelity^+$ and $1-Fidelity^-$, which requires both fidelities to lie in $[0,1]$, as they do for classifiers. The ratio above is scale-free and therefore applicable to unbounded regression shifts. In the experiments the explanation consists of the ten highest-ranked nodes plus the viewpoint node and the fifteen highest-ranked arcs.
 
             Sparsity is used to quantify the proportion of features that are deemed significant by the explanation. Sparsity theory proposes that efficient explanations ought to be succinct, emphasizing only the key input elements and overlooking the remainder. Ideally, the sparsity value of an explanation would be high, indicating that the explanation is more effective in identifying the most significant features of the input while discarding those that are unimportant. This measure provides a way to quantify the overall conciseness and interpretability of the explanations provided. The following formalization adapts the sparsity metric proposed by Stevens et al. \cite{stevens2022} to this thesis's node/edge-level explanation setting.
 
             \begin{definition}[Sparsity Metric of an Explanation \cite{stevens2022}]
             \label{def:sparsity}
-            Let $p=(N,A)$ be a process execution and $m$ denote the explanation with $m_n\subseteq N$ and $m_A \subseteq A$ denoting the nodes and edges respectively that $m$ identifies as important. The node sparsity of $m$ is
+            Let $p=(N,A)$ be a process execution and $m=(m_N,m_A)$ an explanation as in Definition \ref{def:fidelity}, with $m_N\subseteq N$ and $m_A \subseteq A$ denoting the nodes (including the viewpoint node) and edges respectively that $m$ identifies as important. The node sparsity of $m$ is
             $Sparsity_N(m)=1-\frac{|m_N|}{|N|}$
 
             and the edge sparsity of $m$ is
             $Sparsity_A(m)= 1 - \frac{|m_A|}{|A|}$ if $|A|>0$, undefined otherwise.
+            Here $|N|$ counts the nodes of every type and $|A|$ counts directed message edges, i.e.\ each undirected arc of Definition \ref{def:proc_exec} contributes two, one per message direction, consistent with the arc-level perturbations of Section \ref{sec:dataset_perturb}.
             \end{definition}

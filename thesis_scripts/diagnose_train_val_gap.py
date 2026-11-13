@@ -16,7 +16,9 @@ import training as t
 
 
 def denorm_hours(v, mean, std):
-    return (v * std + mean) / 3600.0
+    # v is an MAE (a difference), so it scales by std only -- adding the target mean
+    # (as an earlier version did) inflated every reported MAE by mean/3600 hours.
+    return (v * std) / 3600.0
 
 
 def main(database, cant):

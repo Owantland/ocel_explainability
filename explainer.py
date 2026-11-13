@@ -4557,7 +4557,7 @@ class Explainer(Modelling):
             'save_dir': save_dir,
         }
 
-    def validate_fidelity_comparison(self, n_traces=50, top_k=5, epochs=200, lr=0.01, save_dir=None):
+    def validate_fidelity_comparison(self, n_traces=50, top_k=10, epochs=200, lr=0.01, save_dir=None):
         """Paired statistical validation of the LOO-vs-GNNExplainer-primary fidelity
         gap that explain_aggregate() and explain_gnn_primary_aggregate() each already
         report as an independent mean +/- std (e.g. order_management Characterization:
@@ -4578,6 +4578,14 @@ class Explainer(Modelling):
         process: LOO has no restriction, but GNNExplainer can't initialize masks for
         a trace with a legitimately-empty edge type (same PyG limitation guarded by
         _check_gnn_explainer_edges(), reused here instead of a second ad hoc check).
+
+        Equal-size protocol (2026-11-12, results_review.md R1): both explanations are the
+        method's top_k highest-ranked non-viewpoint nodes plus the viewpoint, and the arcs
+        induced among those nodes. Earlier versions gave LOO 10 nodes + its 15 top arcs but
+        GNNExplainer only top_k=5 nodes + induced arcs, so the characterization/sparsity gap
+        partly reflected explanation size. Node sparsity is now identical by construction;
+        sparsity and arc counts are recorded per method in the same paired pass. The CSV is
+        suffixed with task_id so two KPIs of one database cannot overwrite each other (R2).
         """
         import numpy as np
         import pandas as pd
@@ -4613,10 +4621,17 @@ class Explainer(Modelling):
             try:
                 baseline_value = self._predict_value_for_graph(g, object_idx)
 
-                # Exhaustive LOO.
-                node_imp, edge_imp, _, _, _ = self.reg_explanation(g, object_idx, None, top_k)
+                # Exhaustive LOO: its top_k non-viewpoint nodes + induced arcs (equal-size
+                # protocol, see docstring).
+                node_imp, _edge_imp, _, _, _ = self.reg_explanation(g, object_idx, None, top_k)
+                loo_keys = [(nt, idx) for nt, idx, *_ in node_imp
+                            if not (nt == vp and idx == object_idx)][:top_k]
+                loo_key_set = set(loo_keys)
+                loo_node_imp = [r for r in node_imp if (r[0], r[1]) in loo_key_set]
+                loo_induced = self._induced_edges(g, loo_key_set | {(vp, object_idx)})
                 loo_quality = self.evaluate_explanation_quality(
-                    g, object_idx, node_imp, edge_imp, node_top_k=10, edge_top_k=15, verbose=False
+                    g, object_idx, loo_node_imp, loo_induced,
+                    node_top_k=top_k, edge_top_k=max(len(loo_induced), 1), verbose=False
                 )
 
                 # GNNExplainer-primary.
@@ -4644,6 +4659,12 @@ class Explainer(Modelling):
                     'gnn_fidelity_plus': gnn_quality['fidelity_plus'],
                     'loo_fidelity_minus': loo_quality['fidelity_minus'],
                     'gnn_fidelity_minus': gnn_quality['fidelity_minus'],
+                    'loo_node_sparsity': loo_quality['node_sparsity'],
+                    'gnn_node_sparsity': gnn_quality['node_sparsity'],
+                    'loo_edge_sparsity': loo_quality['edge_sparsity'],
+                    'gnn_edge_sparsity': gnn_quality['edge_sparsity'],
+                    'loo_n_arcs': len(loo_induced),
+                    'gnn_n_arcs': len(induced_edges),
                 })
             except Exception as ex:
                 n_failed += 1
@@ -4651,7 +4672,7 @@ class Explainer(Modelling):
                 continue
 
         table = pd.DataFrame(rows)
-        csv_path = os.path.join(save_dir, "fidelity_validation_paired.csv")
+        csv_path = os.path.join(save_dir, f"fidelity_validation_paired_{self.task_id}.csv")
         table.to_csv(csv_path, index=False)
 
         print(f"\nPaired fidelity validation (n={len(table)} traces, {n_skipped} skipped "
@@ -4665,7 +4686,7 @@ class Explainer(Modelling):
             return float(np.percentile(boot_means, 2.5)), float(np.percentile(boot_means, 97.5))
 
         results = {}
-        for metric in ['characterization', 'fidelity_plus', 'fidelity_minus']:
+        for metric in ['characterization', 'fidelity_plus', 'fidelity_minus', 'edge_sparsity']:
             loo_vals = table[f'loo_{metric}'].values
             gnn_vals = table[f'gnn_{metric}'].values
             diff = loo_vals - gnn_vals
