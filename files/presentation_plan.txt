@@ -1,0 +1,57 @@
+Presentation Plan:
+	A quick sketch of how the thesis presentation should be structured. The presentation time should be around 40 minutes and the goal is to present the most important results of the thesis to a panel of teachers who have already read the full version.
+	Since the panel has read the thesis, background is kept short and most of the time goes to the framework, the evidence that it works, and its limitations.
+	Time budget (approx.): Introduction and background 7 min | Framework and model 6 min | Four components on the running example 15 min | Global view and FailedDelivery case study 7 min (incl. dashboard demo) | Conclusions 3 min | Slack 2 min.
+	Rule: every result slide shows the corresponding thesis figure or table and notes its number (e.g. "Fig 5.8"), so that panel questions can be traced back to the thesis.
+Related Works and Introduction: The goal of this first part is to present the basic background knowledge that led to identifying our research gap and to present the basic idea of our proposed solution.
+	* Start by presenting the main goal of the thesis: Create an explainability framework that could be used to explain predictive process monitoring on heterogeneous object-centric event logs.
+	* One slide on process mining and predictive process monitoring: what PPM predicts (here: remaining time until a KPI event) and why case-centric event logs flatten processes with several interacting objects (convergence/divergence).
+	* One slide on object-centric event logs and their encoding: OCEL 2.0, tabular vs. graph encoding and the choice of a GNN, homogeneous vs. heterogeneous graphs, and the heterogeneous prefix graph used in the thesis (viewpoint node, event and object node types).
+	* Introduce the idea and goals of XAI (factual vs. counterfactual explanations, faithfulness of an explanation).
+	* Closest prior work, one slide: Adams et al. 2022 (GNN on a graph encoding of OCEL + SHAP), Smit et al. 2024 (HOEG, later used as a baseline), Galanti / de Leoni (explainability-first framing of OC-PPM), LORELEY (counterfactuals for PPM), Stevens et al. 2022 (quantifying explainability).
+	* Present the research gap against that work: No XAI framework exists for use on heterogeneous object-centric event logs.
+	* Contributions slide: the four-component framework, its validation against GNNExplainer and Shapley Values, the global view over all prefixes, and the stakeholder dashboard.
+	* Datasets and KPIs slide: three simulated OCEL 2.0 databases (Order Management, Logistics, CargoPickup_IoT), five remaining-time KPIs (Orders -> PayOrder, Orders -> PackageDelivered, CustomerOrder -> Depart, CustomerOrder -> LoadToVehicle, Pickupplan -> EvaluateTruckExit), chronological train/validation/test split.
+Models and Results: With the background set and the gap identified we now move on to showing our results, breaking down what each component does and showing it in action with an example.
+	* Begin by stating the proposed solution to the research gap: A four component explainability framework (perturbation-based, gradient-based, counterfactual, explanation metrics).
+	* Present the model we will be explaining: HGT as the chosen model, compare it against the other baselines (Fig 5.6, MAE by prefix depth in Fig 5.7 as one line) and state that while it does not outperform state-of-the-art models it's fine since our main goal was to provide a functional explainability layer.
+		- State the caveats openly: on PayOrder no graph model beats the mean predictor over all prefixes (HGT 167.2 vs mean 163.2 hours), although the HGT is much better on the last-event prefixes (98.0 vs 150.0 hours); CargoPickup_IoT's low MAE mostly reflects its narrow test split (normalized MAE 0.52, comparable to PackageDelivered's 0.51).
+		- Training details (hyperparameter sweep, AdamW fix) go to the backup slides.
+	* Running example followed through the four components: PayOrder order 1801 for the perturbation, gradient and metrics components. Say how it was chosen: the 80th percentile of true remaining time, no accuracy or fidelity criterion, and its characterization (0.565) is below the PayOrder mean (0.837), so it is not cherry-picked. The counterfactual uses the 5-event prefix of PayOrder order 1771, so that the union graph stays readable.
+	* Perturbation-based explanation: Explain how LOO is used to identify the most important elements present in the input graph while Shapley Values are used to provide a properly quantified estimation of the impact on the KPI's prediction.
+		- Show the node and edge bars with their whiskers (Figs 5.10, 5.11) and the prefix evolution (Fig 5.13: ConfirmOrder about +10 hours on the early prefix, about -10 hours at the last event).
+		- Validation slide 1, LOO vs. GNNExplainer at equal explanation size (Fig 5.8): LOO's characterization is significantly higher on all three KPIs tested (PayOrder 0.837 vs 0.789, Depart 0.926 vs 0.898, LoadToVehicle 0.732 vs 0.566).
+		- Validation slide 2, LOO vs. Shapley Values (Fig 5.9): rankings agree (median per-execution Spearman rho 0.75 to 0.90), but LOO understates redundant elements (Depart execution 871: BringToLoadingBay -10.5 h under LOO vs -174.1 h under Shapley). This is why Shapley is kept for quantification.
+	* Gradient-based explanation: Explain the idea of feature analysis and how it identifies the most impactful features in the input graph and how Shapley is once again used to quantify the impact for the end user.
+		- Gradient . Input and Integrated Gradients are interchangeable identifiers (Figs 5.22, 5.23; aggregates in Figs 5.24, 5.25). Appendix A shows they agree with the Shapley Values on the larger feature effects but not always on small ones.
+	* Counterfactual: Move now to counterfactual explanations and provide a rundown of the way counterfactuals are identified, from the selection of possible candidates to the identification of the least dissimilar candidate to the breakdown of the dissimilarities and the visual representation.
+		- The counterfactual is a real test execution (unlike LORELEY's synthetic ones): candidates with a similar number of events (within 2), predicted below the first quartile of that pool, ranked by a four-component dissimilarity (features, event types, edges, structure; following Zhai et al. 2025).
+		- Example (Figs 5.26 to 5.30): order 1771 (250.0 h) vs order 1944 (193.4 h), dissimilarity 0.363, 18 of the 20 union-graph nodes shared, the difference driven mostly by the order's features.
+		- Caveat: the counterfactual shows how a similar execution with a lower prediction differs; which of these differences the model responds to comes from the factual explanations.
+	* End the example by showing the metrics for the chosen example and what those metrics tell an end-user about the provided explanation
+		- Briefly define Fidelity+ / Fidelity- / characterization / sparsity (Figs 5.31, 5.32): order 1801 has characterization 0.565, node sparsity 64.5% and edge sparsity 97.6%.
+		- Across the Appendix A examples characterization ranges from 0.11 to 1.00, so the metrics do tell faithful and unfaithful explanations apart for a single execution.
+	* After the single-trace examples show some global-shapley examples to show the extension of the framework.
+		- Holistic view on final prefixes (one KPI, e.g. Fig 5.15) vs. the global view over all prefixes, flat vs. duration-normalized (Fig 5.19).
+		- Stability across disjoint samples (Table 5.1): feature rankings are stable, node rankings are not, because many top nodes are object instances seen in only a few executions; hence the recommendation to show each bar's support.
+		- FailedDelivery case study (Table 5.2): the model lowers the PayOrder prediction when a failed delivery is present, but in the data orders with a failed delivery are paid later (median 312 vs 285 hours). The explanation is faithful to the model but is not a property of the process.
+	* Short dashboard demo (2-3 min, python3 run_dashboard.py): pick a KPI and an execution and show the explanation, counterfactual and metrics as a stakeholder would see them. Have screenshots or a recording ready in case the live demo fails.
+Conclusions
+	* Highlight the main conclusion: The framework works, can be applied to distinct OCEL 2.0 databases and provides both factual and counterfactual explanations for a given model. Go back over the contributions slide and say what each one showed.
+	* Mention key points and limitations: for example, the framework highlighting trends the model uses that may not be actually representative of the data and how the framework does not provide an analysis of that (refer back to the FailedDelivery case study).
+		- The PayOrder model is no better than the mean predictor over all prefixes, which limits what its explanations say.
+		- Small chronological splits are sensitive to which time window they cover (PayOrder validation split, CargoPickup_IoT test split).
+		- Removing a single event node leaves the running activity counts in later events untouched, so node bars may understate an event's role.
+		- Shapley Values are computationally costly as executions grow.
+		- No usable heterogeneous XAI alternative was available (HGExplainer, HTGExplainer).
+	* Future work: process-level predictions (de Leoni & Volpato), showing the support of each global bar, automatic checks of explanations against the event log, HTGExplainer through a DGL pipeline.
+Questions
+	* Last slide opens the floor to questions from the public.
+Backup slides (shown only if asked)
+	* Hyperparameter sweep and deployed configuration (Fig 5.1, Table 4.3), including the AdamW fix for the collapsed node-type projections in Logistics.
+	* PayOrder train/validation gap: temporal drift in the validation split, not overfitting.
+	* CargoPickup_IoT MAE scale (test-target standard deviation shrinking from 101.6 to 25.7 hours).
+	* Appendix A: one slide per KPI with the four components on a median execution.
+	* Cost of LOO and Shapley Values, ApproShapley sampling (Castro et al. 2009, 100 permutations).
+	* Counterfactual candidate band details and the candidates table (Fig 5.28).
+	* Full stability table (Table 5.1).

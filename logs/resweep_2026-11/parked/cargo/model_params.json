@@ -1,0 +1,10 @@
+{
+  "TimeFrom_Pickupplan_to_EvaluateTruckExit": {
+    "hidden_channels": 24,
+    "num_layers": 2,
+    "num_heads": 2,
+    "lr": 0.01,
+    "weight_decay": 1e-05,
+    "optimizer": "adamw"
+  }
+}
