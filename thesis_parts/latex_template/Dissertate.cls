@@ -109,6 +109,8 @@
 \newlength\fheight
 \newlength\fwidth
 \usepackage{booktabs}
+\usepackage{colortbl}
+\definecolor{tablehighlight}{gray}{0.88}
 \usepackage{multirow}
 %\usepackage{multicolumn}
 \usepackage{subcaption}

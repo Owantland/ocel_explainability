@@ -1,0 +1,249 @@
+%!TEX root = ../dissertation.tex
+
+\chapter{Further explanation examples}
+\label{app:examples}
+
+Chapter~\ref{chp:results} shows the perturbation-based explanation on four of the five KPIs, but the gradient-based, counterfactual and metric explanations on PayOrder only. This appendix shows all three explanation components of the framework, and the metrics evaluating them, on a further execution of each of the five KPIs, CargoPickup\_IoT included.
+
+The executions were chosen by a fixed rule rather than by hand. For each KPI, the final prefixes of the test executions were sorted by their true remaining time, and the execution at the median was taken, skipping the execution already used in Chapter~\ref{chp:results}. Since these are final prefixes, the remaining time is often short (a few hours for the Logistics and CargoPickup\_IoT KPIs). The perturbation, gradient and metric explanations are computed on the final prefix of that execution, with the settings of Chapter~\ref{chp:results}: LOO identifies the candidate nodes and arcs, Shapley Values estimated from 100 sampled permutations (with a fixed seed) quantify them, the figures show the eight nodes and eight arcs with the largest effect, and the whiskers show $\pm1$ standard deviation of each element's marginal contribution across those permutations.
+
+The gradient figures show two groups of features. The first is the viewpoint node's own features, as in Figures~\ref{fig:input_gradient} and~\ref{fig:integ_gradients}. The second is the features of the node that the perturbation explanation ranks first: for that node, the gradient method identifies the five most important features (by absolute Gradient $\cdot$ Input attribution, labelled InputXGradient in the figures) and Shapley Values quantify them. The second group matters most for the Logistics and CargoPickup\_IoT KPIs, whose viewpoint objects carry a single feature. The metrics are computed for the explanation of the perturbation figure, i.e.\ its ten highest-ranked nodes, the viewpoint node and its eight Shapley-quantified arcs.
+
+As in Chapter~\ref{chp:results}, the counterfactual is shown for a short prefix of 4 or 5 events, so that every node of the union graph can be labelled, with no minimum difference in prediction ($\Delta_{\min}=0$), and the top-ranked candidate is shown. The prefix is taken from the same execution when one of its 4- or 5-event prefixes has a counterfactual of 4 or 5 events whose union graph has nodes both only in the factual prefix and only in the counterfactual. Otherwise, it is the first test execution, in ascending order of identifier, that does.
+
+\clearpage
+\section{Orders $\to$ PayOrder (Order Management)}
+\label{app:payorder}
+
+The example is execution 1974, whose final prefix has 11 events, a true remaining time of 117.8 hours and a predicted remaining time of 83.5 hours.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1\textwidth]{figures/appendix/a_om_payorder_perturbation.png}
+    \caption[Perturbation-based explanation, PayOrder, execution 1974.]{Perturbation-based explanation of the final prefix of execution 1974 (Orders $\to$ PayOrder): nodes (top) and arcs (bottom). Whiskers show $\pm1$ standard deviation across 100 sampled permutations.}
+    \label{fig:app_payorder_pert}
+\end{figure}
+
+\paragraph{Perturbation.} Figure~\ref{fig:app_payorder_pert} is dominated by the order's \texttt{ReorderItem} event ($-64.2 \pm 9.9$ hours) and, among the arcs, by the reordered item's link to the order ($-66.8 \pm 32.1$ hours) and to the \texttt{ReorderItem} event ($-30.5$ hours). The \texttt{PackageDelivered} event also lowers the prediction ($-21.6$ hours), while the few elements that raise it do so by at most 7.3 hours. The direction matches the global view, where \texttt{ReorderItem} lowers the PayOrder prediction across executions (Section~\ref{sec:results_global_allprefix} and Table~\ref{tab:faileddelivery_check}).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1\textwidth]{figures/appendix/a_om_payorder_gradient.png}
+    \caption[Gradient-based explanation, PayOrder, execution 1974.]{Gradient-based feature explanation of execution 1974 (Orders $\to$ PayOrder): the Orders node's features (top) and the features of the top-ranked node, the \texttt{ReorderItem} event (bottom), with Shapley Values (left) and the two gradient methods.}
+    \label{fig:app_payorder_grad}
+\end{figure}
+
+\paragraph{Gradient.} In Figure~\ref{fig:app_payorder_grad} all five features of the order lower the prediction, by 1.6 to 4.1 hours, and both gradient methods rank them in exactly the same order as the Shapley Values, with the same signs. For the \texttt{ReorderItem} event, the event-type feature itself accounts for most of the effect ($-44.3$ hours), followed by the waiting time since the previous event ($-12.3$ hours); again both gradient methods agree with the Shapley Values in rank and sign.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figures/appendix/a_om_payorder_cf_union.png}\\[4pt]
+    \includegraphics[width=0.36\textwidth]{figures/appendix/a_om_payorder_cf_breakdown.png}\hfill
+    \includegraphics[width=0.6\textwidth]{figures/appendix/a_om_payorder_cf_candidates.png}
+    \caption[Counterfactual explanation, PayOrder, execution 1974 (4 events).]{Counterfactual explanation for the 4-event prefix of execution 1974 (Orders $\to$ PayOrder): union graph with the identified counterfactual (top), its dissimilarity breakdown (bottom left) and the three closest candidates (bottom right). Colours as in Figure~\ref{fig:cf_union}.}
+    \label{fig:app_payorder_cf}
+\end{figure}
+
+\paragraph{Counterfactual.} The 4-event prefix of execution 1974 is predicted at 257.3 hours. Its counterfactual (Figure~\ref{fig:app_payorder_cf}) is the 5-event prefix of order 1944, predicted at 193.4 hours, the same execution that serves as counterfactual in Figure~\ref{fig:cf_union} for another factual prefix. The counterfactual has one more event, an \texttt{ItemOutOfStock} handled by a warehousing employee, and its \texttt{ConfirmOrder} event sits at a different position in the sequence; 16 nodes are shared. Most of the dissimilarity (0.453 of 0.695) again comes from the features.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1\textwidth]{figures/appendix/a_om_payorder_metrics_graphs.png}\\[4pt]
+    \includegraphics[width=0.85\textwidth]{figures/appendix/a_om_payorder_metrics_table.png}
+    \caption[Explanation metrics, PayOrder, execution 1974.]{Explanation metrics for execution 1974 (Orders $\to$ PayOrder): the full prefix and the graphs behind $Fidelity^+$ and $Fidelity^-$ (top), and the resulting metrics (bottom).}
+    \label{fig:app_payorder_metrics}
+\end{figure}
+
+\paragraph{Metrics.} Removing the explanation raises the prediction from 83.5 to 208.6 hours ($Fidelity^+$ of 125.1 hours), while the explanation on its own predicts 82.1 hours ($Fidelity^-$ of 1.4 hours), for a characterization of 0.989 (Figure~\ref{fig:app_payorder_metrics}). The explanation keeps 11 of the 32 nodes and 8 of the 212 arcs (node sparsity 65.6\%, edge sparsity 96.2\%). This example is therefore considerably more faithful than the order~1801 example of Figure~\ref{fig:fidelity_table}.
+
+\clearpage
+\section{Orders $\to$ PackageDelivered}
+\label{app:packagedelivered}
+
+The second Order Management example is execution 1909, whose final prefix has 23 events, a true remaining time of 33.3 hours and a predicted remaining time of 31.0 hours.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1\textwidth]{figures/appendix/a_om_packagedelivered_perturbation.png}
+    \caption[Perturbation-based explanation, PackageDelivered, execution 1909.]{Perturbation-based explanation of the final prefix of execution 1909 (Orders $\to$ PackageDelivered): nodes (top) and arcs (bottom). Whiskers show $\pm1$ standard deviation across 100 sampled permutations.}
+    \label{fig:app_packagedelivered_pert}
+\end{figure}
+
+\paragraph{Perturbation.} Among the nodes (Figure~\ref{fig:app_packagedelivered_pert}), the \texttt{PayOrder} ($-9.0 \pm 2.2$ hours) and \texttt{ConfirmOrder} ($-6.8 \pm 2.4$ hours) events lower the prediction most. The arcs between the order's package and two of its items have larger but much less certain effects ($-24.5 \pm 21.6$ and $-11.8 \pm 17.2$ hours), and no element raises the prediction by more than 0.8 hours.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1\textwidth]{figures/appendix/a_om_packagedelivered_gradient.png}
+    \caption[Gradient-based explanation, PackageDelivered, execution 1909.]{Gradient-based feature explanation of execution 1909 (Orders $\to$ PackageDelivered): the Orders node's features (top) and the features of the top-ranked node, the \texttt{PayOrder} event (bottom), with Shapley Values (left) and the two gradient methods.}
+    \label{fig:app_packagedelivered_grad}
+\end{figure}
+
+\paragraph{Gradient.} For the order (Figure~\ref{fig:app_packagedelivered_grad}, top), the number of packages lowers the prediction ($-3.0$ hours) while price, weight and number of items raise it slightly (0.7 to 0.9 hours); both gradient methods agree with the Shapley Values on every sign and on the top feature, and differ only in how they order the three small positive features. The \texttt{PayOrder} event (bottom) shows a disagreement: Gradient $\cdot$ Input gives its event-type feature, the most important one according to the Shapley Values ($-3.2$ hours), a positive attribution, whereas Integrated Gradients agrees with the Shapley Values on the sign of all five features. This is one reason the framework reports the magnitude of an effect from the Shapley Values and lets the stakeholder compare the two gradient methods.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figures/appendix/a_om_packagedelivered_cf_union.png}\\[4pt]
+    \includegraphics[width=0.36\textwidth]{figures/appendix/a_om_packagedelivered_cf_breakdown.png}\hfill
+    \includegraphics[width=0.6\textwidth]{figures/appendix/a_om_packagedelivered_cf_candidates.png}
+    \caption[Counterfactual explanation, PackageDelivered, execution 1752 (4 events).]{Counterfactual explanation for the 4-event prefix of execution 1752 (Orders $\to$ PackageDelivered): union graph with the identified counterfactual (top), its dissimilarity breakdown (bottom left) and the three closest candidates (bottom right). Colours as in Figure~\ref{fig:cf_union}.}
+    \label{fig:app_packagedelivered_cf}
+\end{figure}
+
+\paragraph{Counterfactual.} No short prefix of execution 1909 qualified, so the example uses the 4-event prefix of execution 1752, predicted at 72.1 hours. Its counterfactual, the 4-event prefix of order 1918 (Figure~\ref{fig:app_packagedelivered_cf}), is predicted at 67.3 hours. The two prefixes contain the same activities, but \texttt{ConfirmOrder} occurs at a different position, which is why it appears once in red and once in green; the remaining 12 nodes are shared. The dissimilarity (0.578) is again mostly due to features (0.445).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1\textwidth]{figures/appendix/a_om_packagedelivered_metrics_graphs.png}\\[4pt]
+    \includegraphics[width=0.85\textwidth]{figures/appendix/a_om_packagedelivered_metrics_table.png}
+    \caption[Explanation metrics, PackageDelivered, execution 1909.]{Explanation metrics for execution 1909 (Orders $\to$ PackageDelivered): the full prefix and the graphs behind $Fidelity^+$ and $Fidelity^-$ (top), and the resulting metrics (bottom).}
+    \label{fig:app_packagedelivered_metrics}
+\end{figure}
+
+\paragraph{Metrics.} Removing the explanation raises the prediction from 31.0 to 114.8 hours ($Fidelity^+$ of 83.8 hours), while the explanation alone predicts 55.2 hours ($Fidelity^-$ of 24.2 hours), for a characterization of 0.776 (Figure~\ref{fig:app_packagedelivered_metrics}). The explanation keeps 11 of 53 nodes and 8 of 406 arcs (node sparsity 79.2\%, edge sparsity 98.0\%).
+
+\clearpage
+\section{CustomerOrder $\to$ Depart (Logistics)}
+\label{app:depart}
+
+The example is execution 917, whose final prefix has 76 events, a true remaining time of 27.8 hours and a predicted remaining time of 29.8 hours.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1\textwidth]{figures/appendix/a_logistics_depart_perturbation.png}
+    \caption[Perturbation-based explanation, Depart, execution 917.]{Perturbation-based explanation of the final prefix of execution 917 (CustomerOrder $\to$ Depart): nodes (top) and arcs (bottom). Whiskers show $\pm1$ standard deviation across 100 sampled permutations.}
+    \label{fig:app_depart_pert}
+\end{figure}
+
+\paragraph{Perturbation.} The nodes of Figure~\ref{fig:app_depart_pert} have effects of less than a quarter of an hour each. A single arc, the one linking the customer order to its transport document, carries almost the entire explanation ($-332.3 \pm 4.3$ hours): the model's low prediction for this order rests on that link. Removing the explanation that contains it raises the prediction to 366.1 hours (see the metrics below), close to the 330--360 hours predicted for the 4-event prefixes of the counterfactual example.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1\textwidth]{figures/appendix/a_logistics_depart_gradient.png}
+    \caption[Gradient-based explanation, Depart, execution 917.]{Gradient-based feature explanation of execution 917 (CustomerOrder $\to$ Depart): the CustomerOrder node's single feature (top) and the features of the top-ranked node, the \texttt{RegisterCustomerOrder} event (bottom), with Shapley Values (left) and the two gradient methods.}
+    \label{fig:app_depart_grad}
+\end{figure}
+
+\paragraph{Gradient.} The customer order's only feature, its amount of goods, raises the prediction by 0.5 hours, and both gradient methods agree on the sign (Figure~\ref{fig:app_depart_grad}). The features of the \texttt{RegisterCustomerOrder} event all have effects below 0.1 hours. At that scale Gradient $\cdot$ Input still agrees with the Shapley Values on every sign, whereas Integrated Gradients reverses three of the five.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figures/appendix/a_logistics_depart_cf_union.png}\\[4pt]
+    \includegraphics[width=0.36\textwidth]{figures/appendix/a_logistics_depart_cf_breakdown.png}\hfill
+    \includegraphics[width=0.6\textwidth]{figures/appendix/a_logistics_depart_cf_candidates.png}
+    \caption[Counterfactual explanation, Depart, execution 864 (4 events).]{Counterfactual explanation for the 4-event prefix of execution 864 (CustomerOrder $\to$ Depart): union graph with the identified counterfactual (top), its dissimilarity breakdown (bottom left) and the three closest candidates (bottom right). Colours as in Figure~\ref{fig:cf_union}.}
+    \label{fig:app_depart_cf}
+\end{figure}
+
+\paragraph{Counterfactual.} No short prefix of execution 917 qualified, so the example uses the 4-event prefix of execution 864, predicted at 358.4 hours. Its counterfactual, the 4-event prefix of customer order 956, is predicted at 334.5 hours (Figure~\ref{fig:app_depart_cf}). The factual prefix has a \texttt{PickUpEmptyContainer} event where the counterfactual has an \texttt{OrderEmptyContainers} event involving one more container. Unlike in the other examples, the dissimilarity (0.787) is driven mainly by the arcs and the structure (0.267 each) rather than by the features (0.143).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1\textwidth]{figures/appendix/a_logistics_depart_metrics_graphs.png}\\[4pt]
+    \includegraphics[width=0.85\textwidth]{figures/appendix/a_logistics_depart_metrics_table.png}
+    \caption[Explanation metrics, Depart, execution 917.]{Explanation metrics for execution 917 (CustomerOrder $\to$ Depart): the full prefix and the graphs behind $Fidelity^+$ and $Fidelity^-$ (top), and the resulting metrics (bottom).}
+    \label{fig:app_depart_metrics}
+\end{figure}
+
+\paragraph{Metrics.} Removing the explanation raises the prediction from 29.8 to 366.1 hours ($Fidelity^+$ of 336.3 hours), while the explanation on its own reproduces the prediction almost exactly ($Fidelity^-$ below 0.01 hours), for a characterization of 1.000 (Figure~\ref{fig:app_depart_metrics}). The explanation keeps 11 of 112 nodes and 8 of 546 arcs (node sparsity 90.2\%, edge sparsity 98.5\%).
+
+\clearpage
+\section{CustomerOrder $\to$ LoadToVehicle}
+\label{app:loadtovehicle}
+
+The second Logistics example is execution 915, whose final prefix has 71 events, a true remaining time of 1.7 hours and a predicted remaining time of $-4.5$ hours. The negative prediction is possible because the regression output is not constrained to be positive.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1\textwidth]{figures/appendix/a_logistics_loadtovehicle_perturbation.png}
+    \caption[Perturbation-based explanation, LoadToVehicle, execution 915.]{Perturbation-based explanation of the final prefix of execution 915 (CustomerOrder $\to$ LoadToVehicle): nodes (top) and arcs (bottom). Whiskers show $\pm1$ standard deviation across 100 sampled permutations.}
+    \label{fig:app_loadtovehicle_pert}
+\end{figure}
+
+\paragraph{Perturbation.} The pattern of Depart repeats (Figure~\ref{fig:app_loadtovehicle_pert}): the nodes have small effects, the largest being the two \texttt{BringToLoadingBay} events ($-2.6$ and $-1.2$ hours), and the arc linking the customer order to its transport document dominates ($-272.5 \pm 56.0$ hours), followed by the arc from the \texttt{CreateTransportDocument} event to the order ($-12.7 \pm 41.8$ hours).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1\textwidth]{figures/appendix/a_logistics_loadtovehicle_gradient.png}
+    \caption[Gradient-based explanation, LoadToVehicle, execution 915.]{Gradient-based feature explanation of execution 915 (CustomerOrder $\to$ LoadToVehicle): the CustomerOrder node's single feature (top) and the features of the top-ranked node, a \texttt{BringToLoadingBay} event (bottom), with Shapley Values (left) and the two gradient methods.}
+    \label{fig:app_loadtovehicle_grad}
+\end{figure}
+
+\paragraph{Gradient.} The amount of goods has practically no effect here (0.02 hours). For the \texttt{BringToLoadingBay} event, its event type, the elapsed time and the running count of \texttt{BringToLoadingBay} events each lower the prediction by about 0.4 hours (Figure~\ref{fig:app_loadtovehicle_grad}). Both gradient methods agree with the Shapley Values on all five signs and on the three most important features, differing only in their order.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figures/appendix/a_logistics_loadtovehicle_cf_union.png}\\[4pt]
+    \includegraphics[width=0.36\textwidth]{figures/appendix/a_logistics_loadtovehicle_cf_breakdown.png}\hfill
+    \includegraphics[width=0.6\textwidth]{figures/appendix/a_logistics_loadtovehicle_cf_candidates.png}
+    \caption[Counterfactual explanation, LoadToVehicle, execution 861 (5 events).]{Counterfactual explanation for the 5-event prefix of execution 861 (CustomerOrder $\to$ LoadToVehicle): union graph with the identified counterfactual (top), its dissimilarity breakdown (bottom left) and the three closest candidates (bottom right). Colours as in Figure~\ref{fig:cf_union}.}
+    \label{fig:app_loadtovehicle_cf}
+\end{figure}
+
+\paragraph{Counterfactual.} No short prefix of execution 915 qualified, so the example uses the 5-event prefix of execution 861, predicted at 320.1 hours. Its counterfactual, the 5-event prefix of customer order 928, is predicted at 319.8 hours (Figure~\ref{fig:app_loadtovehicle_cf}). The two prefixes have the same activities and the same numbers of nodes and arcs of each type. They differ only in the position of the \texttt{CollectGoods} event and in which container its handling unit is linked to, so the dissimilarity (0.143) is entirely due to features. The predicted difference is only 0.3 hours because LoadToVehicle's predictions for prefixes this short lie within a few hours of each other, so with $\Delta_{\min}=0$ the most similar lower candidate is barely lower. A stakeholder looking for a materially faster execution would set $\Delta_{\min}$ accordingly.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1\textwidth]{figures/appendix/a_logistics_loadtovehicle_metrics_graphs.png}\\[4pt]
+    \includegraphics[width=0.85\textwidth]{figures/appendix/a_logistics_loadtovehicle_metrics_table.png}
+    \caption[Explanation metrics, LoadToVehicle, execution 915.]{Explanation metrics for execution 915 (CustomerOrder $\to$ LoadToVehicle): the full prefix and the graphs behind $Fidelity^+$ and $Fidelity^-$ (top), and the resulting metrics (bottom).}
+    \label{fig:app_loadtovehicle_metrics}
+\end{figure}
+
+\paragraph{Metrics.} Removing the explanation raises the prediction from $-4.5$ to 292.3 hours ($Fidelity^+$ of 296.8 hours), while the explanation alone predicts $-4.9$ hours ($Fidelity^-$ of 0.4 hours), for a characterization of 0.999 (Figure~\ref{fig:app_loadtovehicle_metrics}). The explanation keeps 11 of 108 nodes and 8 of 504 arcs (node sparsity 89.8\%, edge sparsity 98.4\%).
+
+\clearpage
+\section{Pickupplan $\to$ EvaluateTruckExit}
+\label{app:cargopickup}
+
+The CargoPickup\_IoT example is execution 1978, whose final prefix has 26 events, a true remaining time of 1.4 hours and a predicted remaining time of 2.2 hours.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1\textwidth]{figures/appendix/a_iot_evaluatetruckexit_perturbation.png}
+    \caption[Perturbation-based explanation, CargoPickup\_IoT, execution 1978.]{Perturbation-based explanation of the final prefix of execution 1978 (Pickupplan $\to$ EvaluateTruckExit): nodes (top) and arcs (bottom). Two arcs link truck tr234 to the pick-up plan, hence the ``(arc 2)'' label. Whiskers show $\pm1$ standard deviation across 100 sampled permutations.}
+    \label{fig:app_cargopickup_pert}
+\end{figure}
+
+\paragraph{Perturbation.} All effects in Figure~\ref{fig:app_cargopickup_pert} are of the order of an hour, in line with this KPI's much narrower range of remaining times (Section~\ref{sec:results_baselines}). The trucks assigned to the pick-up plan each lower the prediction by 0.5 to 1.0 hours, and the two arcs linking truck tr234 to the plan do so by 0.6 and 0.5 hours. The wide whiskers show that these trucks' contributions depend strongly on which other elements are present.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1\textwidth]{figures/appendix/a_iot_evaluatetruckexit_gradient.png}
+    \caption[Gradient-based explanation, CargoPickup\_IoT, execution 1978.]{Gradient-based feature explanation of execution 1978 (Pickupplan $\to$ EvaluateTruckExit): the Pickupplan node's single feature (top) and the only non-zero feature of the top-ranked node, truck tr234, its weigh-check status (bottom), with Shapley Values (left) and the two gradient methods.}
+    \label{fig:app_cargopickup_grad}
+\end{figure}
+
+\paragraph{Gradient.} The pick-up plan's number of items lowers the prediction by 1.3 hours, and the normal weigh-check status of truck tr234 by 0.5 hours (Figure~\ref{fig:app_cargopickup_grad}). Both gradient methods agree with the Shapley Values on the sign of each.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figures/appendix/a_iot_evaluatetruckexit_cf_union.png}\\[4pt]
+    \includegraphics[width=0.36\textwidth]{figures/appendix/a_iot_evaluatetruckexit_cf_breakdown.png}\hfill
+    \includegraphics[width=0.6\textwidth]{figures/appendix/a_iot_evaluatetruckexit_cf_candidates.png}
+    \caption[Counterfactual explanation, CargoPickup\_IoT, execution 1978 (5 events).]{Counterfactual explanation for the 5-event prefix of execution 1978 (Pickupplan $\to$ EvaluateTruckExit): union graph with the identified counterfactual (top), its dissimilarity breakdown (bottom left) and the three closest candidates (bottom right). Colours as in Figure~\ref{fig:cf_union}.}
+    \label{fig:app_cargopickup_cf}
+\end{figure}
+
+\paragraph{Counterfactual.} The 5-event prefix of execution 1978 is predicted at 25.2 hours, and its counterfactual, the 5-event prefix of pick-up plan 1852, at 6.2 hours (Figure~\ref{fig:app_cargopickup_cf}). Where the factual prefix has three \texttt{Enterport} events, the counterfactual has already reached \texttt{LoadTruck}, \texttt{WeighLoadedTruck} and \texttt{InputTallySheet}, i.e.\ it is further along the pick-up. The dissimilarity (0.175) is nevertheless entirely due to features: the two prefixes have the same numbers of nodes and arcs of each type, and the activity of an event is one of the features of its node.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1\textwidth]{figures/appendix/a_iot_evaluatetruckexit_metrics_graphs.png}\\[4pt]
+    \includegraphics[width=0.85\textwidth]{figures/appendix/a_iot_evaluatetruckexit_metrics_table.png}
+    \caption[Explanation metrics, CargoPickup\_IoT, execution 1978.]{Explanation metrics for execution 1978 (Pickupplan $\to$ EvaluateTruckExit): the full prefix and the graphs behind $Fidelity^+$ and $Fidelity^-$ (top), and the resulting metrics (bottom).}
+    \label{fig:app_cargopickup_metrics}
+\end{figure}
+
+\paragraph{Metrics.} This explanation is not faithful (Figure~\ref{fig:app_cargopickup_metrics}). Removing it raises the prediction only from 2.2 to 8.6 hours ($Fidelity^+$ of 6.4 hours), while the explanation alone predicts 53.8 hours ($Fidelity^-$ of 51.6 hours), for a characterization of 0.110. With node sparsity 67.6\% and edge sparsity 93.9\% (11 of 34 nodes and 8 of 132 arcs), the explanation leaves out elements the prediction depends on jointly. This is the situation the metrics are meant to signal to the stakeholder: an explanation that should not be relied on for this execution.
+
+\clearpage
+\section{Summary}
+\label{app:summary}
+
+Across the five KPIs, the examples show several patterns that the PayOrder examples of Chapter~\ref{chp:results} alone do not show.
+\begin{itemize}
+    \item In both Logistics examples, the explanation of a late prefix is carried by a single arc, the one linking the customer order to its transport document, while the individual nodes contribute little.
+    \item The gradient methods agree with the Shapley Values on the sign of the larger feature effects, but not always on small ones, and Gradient $\cdot$ Input and Integrated Gradients can disagree with each other (PackageDelivered, Depart).
+    \item The counterfactuals show differences of every kind: an extra event (PayOrder), an event in another position (PackageDelivered), a different activity and object (Depart), a different object link (LoadToVehicle) and an execution further along (CargoPickup\_IoT). LoadToVehicle also shows that, with $\Delta_{\min}=0$, the closest lower candidate can be practically equal in prediction.
+    \item The characterization ranges from 0.110 (CargoPickup\_IoT) to 1.000 (Depart). The metrics therefore separate faithful explanations from unfaithful ones at the level of a single execution, as intended.
+\end{itemize}

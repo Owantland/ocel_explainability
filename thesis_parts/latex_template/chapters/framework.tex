@@ -1,0 +1,125 @@
+%!TEX root = ../dissertation.tex
+
+\chapter{Explainability Framework}
+\label{chp:framework}
+
+This chapter presents the explainability framework proposed in this thesis. It builds on the explainability methods introduced in Section~\ref{sec:dataset_explanations} and adapts them to predictive monitoring of object-centric processes. As outlined in Section~\ref{sec:rw_xai}, the framework is composed of three explanation components, together with an evaluation of the explanations they provide, meant to enhance an end user's understanding of the predictive model, the reasons behind its predictions, and how its prediction compares with those of similar executions. As explained in Section \ref{sec:rw_exp_on_gnn} these methods are motivated by a need to instill trust in the end users and stakeholders who would rely on the provided models to generate predictions on a set of KPIs. Perturbation-based analysis provides a way to identify the key structural elements of the input graph and provide an estimate of its impact on the predicted value. Gradient-based analysis provides a deeper look at the importance of specific attributes affecting a model's output. Counterfactual analysis retrieves the most similar existing execution with a more desirable predicted value, such as a shorter remaining time until a process's completion, and shows the user how it differs from their input. Finally, the evaluation measures how faithfully each explanation reflects the model's behavior, giving the end user a basis for judging how far the information provided can be relied upon. The perturbation-based, gradient-based and counterfactual components are described in Sections~\ref{sec:fw_perturb}, \ref{sec:fw_gradient} and~\ref{sec:model_counterfactual}. The explanation-quality metrics are those defined in Section~\ref{sec:dataset_metrics} while their use in the experiments is described in Section~\ref{sec:setup_metrics}.
+
+\section{Conventions}
+\label{sec:fw_conventions}
+    All explanations operate on standardized inputs. Every feature $l$ of node type $t$ and the target are z-normalized with training-set statistics, and predictions are mapped back to time units before being explained:
+    \[
+    \tilde X_t[k,l] = \frac{X_t[k,l]-\mu_{t,l}}{\sigma_{t,l}},\qquad
+    \tilde y=\frac{y-\mu_y}{\sigma_y},\qquad
+    \Phi(p,X) = \sigma_y\,\Phi_z(p,\tilde X)+\mu_y .
+    \]
+    Unless stated otherwise, $X$ below denotes the standardized features and $\Phi$ the de-normalized prediction. Consequently, setting a feature to $0$ substitutes its training-set mean rather than deleting it.
+
+\section{Perturbation-based explanation (LOO + Shapley Values)}
+\label{sec:fw_perturb}
+    The first component of the explainability framework is a perturbation-based analysis performed using a combination of the Leave-One-Out (LOO) methodology and Shapley Values (Definitions~\ref{def:LOO}--\ref{def:Shapley_approx}). It combines exhaustive Leave-One-Out analysis used to identify the most important nodes and edges in the input graph and then Shapley Values to provide an estimate of the impact the identified nodes have on the model's prediction in a physically meaningful magnitude. As explained in Section \ref{sec:rw_pert_exp} while the usage of Shapley Values is hindered by its computational expense this can be mitigated by reducing the explanation space (the set of features of the input) to which these method needs to be applied using LOO.
+
+    For nodes, LOO functions by masking a node's features, which equates to setting its associated feature values to 0. Because every feature is z-standardized (Section~\ref{sec:fw_conventions}), including the one-hot columns that encode categorical attributes such as the activity of an event, the role of an employee or the weighing status of a truck, setting it to $0$ replaces it with its training-set mean. For a categorical attribute this is the training frequency of each category rather than any valid category, so the masked node no longer reveals which category it had, which is the intended effect of the mask. This is fundamentally different from actually removing the node from the graph and restructuring its form around that ablation. While this method for implementation was considered it was decided against because such a structural change would provide explanations on a graph structure that did not really exist within the universe of process executions and the associated prefixes, meaning the explanations would provide no real value to the stakeholder. Arcs carry no features, so they are deleted instead, which changes only the message paths and leaves every node in place.
+
+    Through the application of LOO to each graph feature a reasonable estimation of the most impactful elements in the graph can be obtained. Then, the true impact of the selected elements is calculated through the use of Shapley Value analysis. In this way the methodology can identify the key nodes and edges present in the graph and provide the end user with an explanation subgraph for the process execution, composed entirely of the elements that impact the model's prediction.
+
+    The stakeholder is given the ability to decide on the $K$ number of most impactful elements they wish to view from the graph. Those elements are identified and their impact is then quantified with Shapley Values.
+    The stakeholder is then presented with a series of bar graphs identifying the most important elements in a given process execution and their Shapley Value, i.e. their average contribution to the prediction, in hours, as well as a table summary of the same information to ensure its proper understanding. Additionally, an explanation subgraph is constructed using the identified elements and also presented to the stakeholder.
+
+    As outlined in Section \ref{sec:dataset_perturb} GNNExplainer's learned mask is a [0,1]-bounded attention weight rather than a physically meaningful prediction-magnitude shift, and its heterogeneous implementation can't provide edge importance on a natively heterogeneous model like the chosen HGT architecture. Therefore, its role is limited to serving as a comparison point, against which LOO's ranking is validated (Section~\ref{sec:setup_validation}).
+
+    \subsection{From GNNExplainer to LOO and Shapley Values}
+        In the first implementations of the explanation framework the perturbation-based explanation component was based around GNNExplainer identifying the key elements in the input graph and LOO being used to quantify the values. However, this approach was limited due to the problems outlined in this section. First, GNNExplainer's inability to account for edge importance in heterogeneous models meant that it could not be used to identify the most important edges in the graph, therefore the goal of reducing computing cost by limiting the explanation space with the more efficient model worked only on nodes. This meant that LOO had to be run exhaustively on the model anyway.\\
+        The second limitation was in the way LOO quantified the feature's impact on the prediction. As seen in this section, LOO is one of the permutations of the graph that are accounted for through the usage of Shapley Values. Since it evaluates the effect of a singular element having its feature values set to 0 through masking while keeping everything else in the graph intact it can provide a reasonable understanding of a feature's overall impact on the prediction. However, its focus on a singular feature leads to it downplaying the impact of interconnected elements across the graph. The two methods agree only when features contribute independently. If features can substitute for each other or amplify each other they diverge. \\
+        For example, if event nodes and Order nodes both encode similar timing information, LOO will underestimate both because each masks the other whereas the Shapley Values method would be able to properly identify the magnitude of the impact each element has on the prediction. Because of this, the framework was updated to the current LOO as identifier and Shapley Values as quantifier method with GNNExplainer retained as a comparison point only.
+
+    \subsection{Global view}
+    \label{sec:fw_global}
+        This analysis can also be performed at an aggregate level, over a sample of test executions instead of a single prefix. LOO is run on every prefix of the sample, the shifts of each element label (an event type, an object, or a node-type/feature pair) are pooled as in Definition~\ref{def:global_pool}, and the $k$ labels with the largest pooled shift are re-quantified with Shapley values on a sample of their occurrences. Two variants are reported. In the \emph{flat} variant, every prefix in which an element occurs contributes its impact with the same weight and without any normalization, so the pooled impact is a plain average in hours. In the \emph{normalized} variant, each impact is first divided by the total duration of the execution it was measured in, which prevents long executions from dominating the ranking. The stakeholder is shown the resulting ranking as a bar graph and a table, as for a single execution.
+
+        \begin{definition}[Global Pooled Importance]
+        \label{def:global_pool}
+            Let $\mathcal{P}$ be the prefixes of a sample of test executions and, for a label $\ell$, let $\mathrm{Occ}(\ell)$ be the set of its occurrences, i.e.\ the pairs $(p',v_j)$ with $p'\in\mathcal{P}$ and $v_j$ an element of $p'$ carrying label $\ell$. Each prefix has a weight $w(p')$, with $t_{\mathrm{el}}(p')$ the time elapsed since its execution started and $y(p')$ its true remaining time:
+            \begin{gather*}
+            \bar\delta(\ell)=\frac{1}{|\mathrm{Occ}(\ell)|}\sum_{(p',v_j)\in\mathrm{Occ}(\ell)} \frac{\delta_{p'}(v_j)}{w(p')},\\
+            w(p') = \begin{cases} 1 & \text{flat variant (hours)},\\ t_{\mathrm{el}}(p') + y(p') & \text{normalized variant (unitless)}.\end{cases}
+            \end{gather*}
+            The $k$ labels with the largest $|\bar\delta(\ell)|$ are selected, and the global value of each is $\bar\phi(\ell)=\frac{1}{|\mathcal{R}(\ell)|}\sum_{(p',v_j)\in\mathcal{R}(\ell)}\hat\phi_{p'}(v_j)/w(p')$, where each $\hat\phi_{p'}(v_j)$ is computed with Definition \ref{def:Shapley_approx} on a candidate set made of $v_j$ and up to five other elements of the same type in $p'$, and $\mathcal{R}(\ell)\subseteq\mathrm{Occ}(\ell)$ holds at most $r$ revisited occurrences. In the flat variant, $\mathcal{R}(\ell)$ is drawn uniformly without replacement from $\mathrm{Occ}(\ell)$. In the normalized variant, it holds one randomly chosen occurrence from each of up to $r$ distinct executions in which $\ell$ occurs, topped up with further occurrences from those same executions when $\ell$ occurs in fewer than $r$ executions.
+        \end{definition}
+
+        For example, in the flat variant for Order Management's PayOrder KPI (Figure~\ref{fig:global_allprefix_om_payorder}), the label of the event type \texttt{FailedDelivery} has $|\mathrm{Occ}(\ell)|=54$ occurrences among the 554 prefixes of the sample, spread over 13 of its 50 executions. LOO yields one shift per occurrence, and their mean, $\bar\delta(\ell)=-32.7$ hours, is the largest pooled shift of any node label, so the label is selected for quantification. Its Shapley Value is then computed on $r=8$ of the 54 occurrences, drawn at random, and their mean, $\bar\phi(\ell)=-17.1$ hours, is the bar shown to the stakeholder. Over the sample, the presence of a failed delivery lowers the predicted time until payment by about 17 hours. The LOO mean is used only to select the label while the reported value is the Shapley mean.
+
+        For feature labels, the shift is the feature-level LOO shift (one feature of one node set to $0$), the occurrences in each prefix are the five non-zero features with the largest absolute shift on the viewpoint node and on the node with the largest LOO shift, and the Shapley candidate set is the feature itself plus up to five other non-zero features of the same node. The normalized variant requires the true total duration of each execution and is therefore only available a posteriori.
+
+    \subsection{Validation of the masking choice}
+        It is important to note that the zero-vector substitution the LOO method uses to mask an element was itself validated against two other options: substituting the removed value with NaN or using a continuous soft mask like GNNExplainer. The first option was found to be untenable since using NaN led to a break in HGTConv's attention-weighted propagation. On the other hand, the second approach confirmed on a representative case that the current hard-zero design already is the fully-suppressed limit of a GNNExplainer-style soft mask.
+
+\section{Gradient/feature-based explanation (Gradient ⋅ Input and Integrated Gradients)}
+\label{sec:fw_gradient}
+    The second component of the explainability framework is used to complement the perturbation-based analysis of the first component by providing a finer-grained view of which features drive the important elements that component highlights. This is done through the gradient-based methods of Section~\ref{sec:dataset_gradient}, Gradient ⋅ Input and Integrated Gradients, applied across the model.
+    At the level of a single execution this analysis provides the stakeholder with a bar graph showing the attribution values for the top $K$ attributes in the current execution that are impacting the prediction. While the attribution value gives a general understanding of the importance of each feature it carries no dimensional value so it may be difficult to interpret. In order to improve the stakeholder's understanding each feature selected through a gradient method is then used to perform a Shapley Value analysis in order to provide the stakeholder with an interpretable magnitude of the shift the feature can have on the prediction. This attribution can be performed with either Gradient ⋅ Input or Integrated Gradients to allow for validation of each method. For Integrated Gradients, the reference feature set $\overline{X}$ is obtained by zeroing every feature of the same graph $p$, based on recommendations shown in the work of Sundararajan et al. \cite{sundararajan2017}.
+
+    Similar to how the perturbation-based explanations are shown, at an aggregate level the component averages the attribution of each feature over the final prefixes of a sample of test executions. The identified elements are shown to the user, ranked by importance and side by side with a bar graph showing the quantified impact on the prediction obtained through aggregate Shapley Value analysis on those features.
+
+\section{Counterfactual explanation}
+\label{sec:model_counterfactual}
+    The third component of the framework is the counterfactual explanation which is used to provide the user with a direct comparison between existing subgraphs in the dataset that are similar but have different predicted values. Building on the counterfactual explanations and the subgraph dissimilarity of Section~\ref{sec:dataset_cf}, the proposed counterfactual explanation is based on two steps. Both the input and the explanation are process executions: the \emph{factual} process execution $p'$ is the prefix of the running execution that the stakeholder wishes to have explained, and the \emph{counterfactual} process execution $q'$ is a prefix of another execution, already observed in the test set. First, a set of candidate executions is selected for which the model's prediction satisfies a condition. This condition is a threshold that depends on the KPI: for the remaining-time KPIs of this thesis, where a lower value is desirable, a candidate must be predicted below the first quartile of the candidates' predictions and below the factual prediction (above the third quartile when a higher value is desirable); in addition, its prediction must differ from the factual one by at least a user-chosen minimum, and it must contain a similar number of events (Section~\ref{sec:fw_cf_selection}). Second, among these candidates, the counterfactual process execution $q'$ most similar to $p'$ is found by computing the dissimilarity between $p'$ and each candidate.
+
+    Zhai et al. \cite{zhai2025} define a 1-hop complete subgraph as a shape for the counterfactual explanation. This is due to their dataset consisting of one large, connected graph. It is not necessary to provide such an explanation because the dataset is composed of a list of subgraphs (prefixes) of each process execution.
+
+    Because this thesis retrieves real executions rather than generating modified inputs, the least dissimilar candidate is used as a proxy for the smallest change: it is the existing execution that differs least from the input. Dissimilarity can be calculated in a variety of ways, here the dissimilarity function provided by Zhai et al. is adapted for the problem of object-centric predictive process monitoring.
+
+    \subsection{Adapted dissimilarity}
+    \label{sec:fw_dissim}
+        Since each element of the original definition needed to be adapted to better account for the fact that the process executions contain multiple node types, with multiple of them possibly repeating in the same execution, each element is given its own proper definition rather than overload definition \ref{def:dissim}.
+
+        A key difference between Zhai et al.'s work and this thesis is in their definition of nodes. While their paper conceptually motivates a heterogeneous graph with several station types, their released implementation \cite{zhai2025} represents every node as a single PyTorch Geometric node type, with the station type one-hot-encoded directly into its features rather than modeled as a distinct graph object. This means that, at the implementation level, their graphs retain the same overall node structure regardless of station type. In order to account for this difference every node of each shared type is treated as its own seed, allowing multiple instances of the same node type in a process execution to be taken into account.
+
+        \begin{definition}[Feature Dissimilarity Between Graphs \cite{zhai2025}]
+        \label{def:feat_dissim}
+        Let $NT_{shared}=\{ t\in NT \mid N_t \neq \emptyset \land N'_t\neq \emptyset\}$ be the node types present in both graphs, including the viewpoint type, let $\overline{\lVert X'_t\rVert}=\frac{1}{|N'_t|}\sum_{j\in N'_t}\lVert X'_t[j,:]\rVert_2$ be the mean row norm of $X'_t$, and let $\epsilon$ be a small constant preventing division by 0. For each $t\in NT_{shared}$ and each node $k\in N_t$, let
+        \begin{itemize}
+        \item $\ell_t(k)=\frac{1}{|N'_t|}\displaystyle\sum_{j\in N'_t} \frac{\lVert X_t[k,:]-X'_t[j,:]\rVert_2}{\overline{\lVert X'_t\rVert}+ \lVert X_t[k,:]\rVert_2+\epsilon}$
+        \item $c_t(k)=1-\frac{1}{2}\Bigl(1+ \frac{1}{|N'_t|} \displaystyle\sum_{j \in N'_t}\cos(X_t[k,:], X'_t[j,:])\Bigr)$.
+        \end{itemize}
+        Then
+        $d_{feat}(p,p')=\frac{1}{|NT_{shared}|}\displaystyle\sum_{t\in NT_{shared}} \frac{1}{|N_t|} \displaystyle\sum_{k\in N_t} \frac{\ell_t(k) + c_t(k)}{2}$, and $d_{feat}(p,p')=0$ if $NT_{shared}=\emptyset$.
+        \end{definition}
+
+        \begin{definition}[Node Type Dissimilarity Between Graphs \cite{zhai2025}]
+          \label{def:node_dissim}
+            A multiset-Jaccard distance over node-type counts.
+            $d_{type}(p,p')=1-\frac{\sum_{t\in NT}\min(|N_t|,|N'_t|)}{\sum_{t\in NT}\max(|N_t|,|N'_t|)}$
+        \end{definition}
+
+        Another difference between this work and Zhai et al.'s is the edge types present in their data. While their work presumed their edge types form an ordinal scale this thesis's edge types are all categorical, and thus have no natural ordering. Therefore, the distance is defined in the same way as the node type dissimilarity, using a multiset-jaccard distance.
+
+        \begin{definition}[Edge Type Dissimilarity Between Graphs \cite{zhai2025}]
+        \label{def:edge_dissim}
+            $d_{edge}(p,p')=1-\frac{\sum_{r\in ET_p\cup ET_{p'}}\min(m_r,m'_r)}{\sum_{r\in ET_p\cup ET_{p'}}\max(m_r,m'_r)}$
+            where $m_r, m'_r$ are the number of edges of type $r$ in $p$ and $p'$ respectively. Counting both directions of every arc doubles all counts and leaves the value unchanged.
+        \end{definition}
+        
+        A final difference is that Zhai et al. define the structure dissimilarity metric as the unnormalized absolute difference in node count between the two graphs. Since this is already given by the node type dissimilarity this dissimilarity is instead defined over total edge count, normalized by the larger graph's edge count for scale invariance.
+
+        \begin{definition}[Structure Dissimilarity Between Graphs \cite{zhai2025}]
+        \label{def:struct_dissim}
+        $d_{struct}(p,p')=\frac{||A| - |A'||}{\max(|A|,|A'|,1)}$
+        \end{definition}
+
+        Each component is bounded in $[0,1]$, so $D(p,p')\in [0,4]$. This dissimilarity is not a true distance metric. It is not symmetric in general: $D(p,p')$ and $D(p',p)$ may differ, because the feature component treats the nodes of the first argument as seeds compared to the second. Since $D$ is always evaluated with the factual prefix as its first argument, as $D(p',q')$ for a candidate $q'$ (Section~\ref{sec:fw_cf_selection}), and is only used to rank the candidates for that fixed prefix, two dissimilarities with swapped arguments are never compared, so the asymmetry causes no problem in this thesis's implementation.
+
+    \subsection{Candidate selection}
+    \label{sec:fw_cf_selection}
+        A counterfactual for a factual prefix $p'$ is then selected among the test prefixes by minimizing this dissimilarity, subject to the model predicting a sufficiently different outcome:
+        \begin{gather*}
+        \mathrm{CF}(p') = \operatorname*{arg\,min}_{q'\in\mathcal{C}(p')} D(p',q'),\\
+        \mathcal{C}(p')=\bigl\{q' \mid \Phi(q')\in B(p'),\ |\Phi(q')-\Phi(p')|\geq\Delta_{\min},\ \bigl||E'_{q'}|-|E'_{p'}|\bigr|\leq\kappa\bigr\},
+        \end{gather*}
+        where $q'$ ranges over the test prefixes other than $p'$, $B(p')$ is the target band of predicted values (by default the values below both the first quartile of the candidates' predictions and $\Phi(p')$ itself, or, when a higher value is desirable, above both the third quartile and $\Phi(p')$), $\Delta_{\min}$ is the minimum meaningful difference chosen by the user and $\kappa$ a tolerance on the number of events that is widened until enough candidates exist. The $n$ candidates with the smallest $D$ are reported.
+
+        The first part selects the candidate set $\mathcal{C}(p')$ defined above by retrieval from the test set rather than by generation. Huang et al.'s LORELEY \cite{huang2022} generates synthetic counterfactuals for a classification task; this thesis keeps its idea of contrasting the factual execution with outcomes on the other side of a decision boundary, but adapts it to regression and to real executions in three ways. First, the class filter is replaced by a band $B(p')$ on the model's \emph{predicted} values: with the default ``lower'' direction, candidates must be predicted below the first quartile $Q_1$ of the candidate pool (or below the factual prediction itself if it already lies below $Q_1$), and the ``higher'' direction mirrors this with $Q_3$, which supports use cases where a higher value is desirable. Second, the user may set a minimum meaningful difference $\Delta_{\min}$ between the two predictions, which is never relaxed. Third, candidates must match the factual prefix's number of events within $\kappa=\max(2,\,0.2\,|E'_{p'}|)$ events; $\kappa$ is doubled up to three times until at least five candidates remain.
+
+        The second part adapts the dissimilarity metric of Zhai et al.~\cite{zhai2025} (Definition~\ref{def:dissim}, with the components of Section~\ref{sec:fw_dissim}). Candidates are ranked by $D(p',q')$, only the most similar prefix of each execution is kept, and the three most similar are reported; the first is shown to the stakeholder as the counterfactual.
+
+        The stakeholder is then shown a graph representation of the factual process execution as well as the chosen counterfactual process execution. They're also shown a bar chart with the values of the four dissimilarity components that make up the final dissimilarity metric so they're able to identify which elements are driving the difference. Finally, the end user is provided with the specific elements that differ between each graph. With all these elements the stakeholder can see which elements differ between the two executions and which dissimilarity component accounts for most of the difference.
