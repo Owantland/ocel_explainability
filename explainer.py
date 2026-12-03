@@ -544,12 +544,14 @@ class Explainer(Modelling):
         return self._permutation_shapley(feature_indices, value_fn, n_samples=n_samples,
                                          batch_value_fn=batch_value_fn, rng=rng)
 
-    def shapley_edge_importance(self, graph, object_idx, baseline_value, edge_keys, n_samples=100):
+    def shapley_edge_importance(self, graph, object_idx, baseline_value, edge_keys, n_samples=100,
+                                return_std=False, rng=None):
         """Edge-level Shapley values for a caller-supplied list of (edge_type, edge_idx)
         keys -- same reasoning as shapley_node_importance(), but masking edges via the
         same boolean-mask pattern reg_explanation()'s own edge sweep already uses
         (explainer.py:322-334) instead of zeroing node features. Returns
-        {(edge_type, edge_idx): shapley_value}."""
+        {(edge_type, edge_idx): shapley_value}, or (means, stds) with return_std=True
+        (std of each edge's marginal contribution across the sampled permutations)."""
         from collections import defaultdict
 
         # Group candidate edge indices by edge_type so each edge_type's edge_index is
@@ -570,7 +572,8 @@ class Explainer(Modelling):
                 perturbed[edge_type].edge_index = edge_index[:, keep]
             return self._predict_value_for_graph(graph, object_idx, perturbed_graph=perturbed)
 
-        return self._permutation_shapley(list(edge_keys), value_fn, n_samples=n_samples)
+        return self._permutation_shapley(list(edge_keys), value_fn, n_samples=n_samples,
+                                         return_std=return_std, rng=rng)
 
     def compare_loo_vs_shapley(self, order_id, top_k=10, n_samples=100, n_events=None, save_dir=None):
         """Runs LOO and Shapley on the SAME candidate set from one trace and reports
@@ -738,7 +741,8 @@ class Explainer(Modelling):
 
     def plot_aggregate_explanation_bars(self, explanation_signed_shifts, save_path, title,
                                         dataset_label=None, n_traces=None, top_n=15,
-                                        n_label=None, xlabel=None, show_large=True):
+                                        n_label=None, xlabel=None, show_large=True,
+                                        stds=None, counts=None):
         """Single, global, ranked horizontal bar chart of the most influential
         'attr=value' explanations across many traces -- cf. Galanti et al. 2023b's
         Fig. 1 (a global explanation bar chart for remaining-time prediction).
@@ -755,14 +759,21 @@ class Explainer(Modelling):
         "n=<n_traces> traces" -- used when the bars are NOT a mean over all
         n_traces (see explain_aggregate_shapley()).
         xlabel / show_large: override the x-axis label and turn off the >1 target-std
-        outline, for values that are not in hours (time-normalized Shapley)."""
+        outline, for values that are not in hours (time-normalized Shapley).
+        stds / counts: optional {label: std} / {label: n} for callers that only hold the
+        per-label means (e.g. re-rendering from aggregate_explanation_bars.csv). When given,
+        they replace the std/count recomputed from the value lists and the bars get
+        +-1 std whiskers (none where n <= 1) and "+X.XXh ± Y.YYh (n=N)" labels, in the
+        same style as the dashboard's single-trace bars. Omitted: unchanged behaviour."""
         import numpy as np
+        whiskers = stds is not None and counts is not None
         summary = []
         for label, vals in explanation_signed_shifts.items():
             arr = np.array(vals)
             summary.append({
                 'label': label, 'mean_signed_shift': float(arr.mean()),
-                'std_shift': float(arr.std()), 'count': len(vals),
+                'std_shift': float(stds[label]) if whiskers else float(arr.std()),
+                'count': int(counts[label]) if whiskers else len(vals),
             })
         summary.sort(key=lambda r: abs(r['mean_signed_shift']), reverse=True)
         summary = summary[:top_n]
@@ -772,15 +783,22 @@ class Explainer(Modelling):
 
         labels = [r['label'] for r in summary]
         means = [r['mean_signed_shift'] for r in summary]
+        # Whisker only where the bar averages more than one value (std of one value is 0).
+        sds = ([r['std_shift'] if r['count'] > 1 else 0.0 for r in summary] if whiskers
+               else [0.0] * len(summary))
         larges = [show_large and abs(r['mean_signed_shift']) > self.target_std.item() / 3600.0
                   for r in summary]
 
-        fig, ax = plt.subplots(figsize=(8, max(3, len(labels) * 0.4)))
+        fig, ax = plt.subplots(figsize=(9 if whiskers else 8, max(3, len(labels) * 0.4)))
         colors = ["#2ca02c" if m > 0 else ("#d62728" if m < 0 else "#888888") for m in means]
         edgecolors = ["black" if l else "none" for l in larges]
         linewidths = [2.0 if l else 0 for l in larges]
+        # NaN (not 0) for n <= 1: matplotlib still draws the caps of a zero-width error bar.
+        bar_kw = (dict(xerr=[sd if r['count'] > 1 else np.nan for sd, r in zip(sds, summary)],
+                       error_kw=dict(ecolor="black", elinewidth=0.8, capsize=2.5, alpha=0.7))
+                  if whiskers else {})
         bars = ax.barh(range(len(labels)), means, color=colors,
-                       edgecolor=edgecolors, linewidth=linewidths)
+                       edgecolor=edgecolors, linewidth=linewidths, **bar_kw)
         ax.set_yticks(range(len(labels)))
         ax.set_yticklabels(labels, fontsize=9)
         ax.invert_yaxis()
@@ -793,27 +811,33 @@ class Explainer(Modelling):
             # Own line: n_label is long enough to stretch the figure if inlined.
             full_title += f"\n({n_label})"
         elif n_traces is not None:
-            full_title += f" (n={n_traces} traces)"
+            full_title += f" (n={n_traces} executions)"
         ax.set_title(full_title)
         # Offset scaled to the axis range (not a fixed constant) -- a fixed offset is
         # invisible next to a large-magnitude bar (e.g. -31h) and crowds the value
         # text right up against the y-axis/tick-label area; a fixed axis-fraction
         # margin (added to xlim below) keeps it legible regardless of scale.
-        max_abs = max((abs(m) for m in means), default=1.0) or 1.0
+        max_abs = max((abs(m) + sd for m, sd in zip(means, sds)), default=1.0) or 1.0
         offset = 0.06 * max_abs
-        for bar, val in zip(bars, means):
+        for bar, val, sd, r in zip(bars, means, sds, summary):
             ha = "left" if val >= 0 else "right"
-            ax.text(bar.get_width() + (offset if val >= 0 else -offset),
+            text = f"{val:+.2f}h"
+            if whiskers:
+                text += (f" ± {sd:.2f}h" if r['count'] > 1 else "") + f" (n={r['count']})"
+            # Past the whisker end, so the label never sits on the error bar.
+            ax.text(bar.get_width() + (1 if val >= 0 else -1) * (sd + offset),
                     bar.get_y() + bar.get_height() / 2,
-                    f"{val:+.2f}h", va="center", ha=ha, fontsize=8)
-        xmin = min((m for m in means if m < 0), default=0.0)
-        xmax = max((m for m in means if m > 0), default=0.0)
+                    text, va="center", ha=ha, fontsize=8)
+        xmin = min((m - sd for m, sd in zip(means, sds) if m < 0), default=0.0)
+        xmax = max((m + sd for m, sd in zip(means, sds) if m > 0), default=0.0)
         # Extra-wide margin on the negative side specifically: negative-bar value
         # labels are right-aligned back toward the y-axis (ha="right"), so they're
         # the ones at risk of crowding into the tick-label column for the single
         # longest bar in the chart -- confirmed reproducing at the old 4x/0.03
-        # margin (e.g. "Events=ConfirmOrder" colliding with "-11.07h").
-        ax.set_xlim(xmin - offset * 6, xmax + offset * 4)
+        # margin (e.g. "Events=ConfirmOrder" colliding with "-11.07h"). The longer
+        # "± … (n=…)" labels of the whisker variant need roughly twice the room.
+        neg_m, pos_m = (14, 11) if whiskers else (6, 4)
+        ax.set_xlim(xmin - offset * neg_m, xmax + offset * pos_m)
         from matplotlib.patches import Patch
         # Placed outside the axes (below the x-label) rather than inside a corner --
         # bars are sorted by magnitude, so the smallest (near-zero) bars always end
@@ -1120,9 +1144,10 @@ class Explainer(Modelling):
             self.shapley_node_importance(explain_subgraph, 0, baseline_value, node_candidates,
                                          n_samples=n_samples, return_std=True)
             if node_candidates else ({}, {}))
-        edge_shapley = (self.shapley_edge_importance(explain_subgraph, 0, baseline_value,
-                                                      edge_candidates, n_samples=n_samples)
-                        if edge_candidates else {})
+        edge_shapley, edge_shapley_std = (
+            self.shapley_edge_importance(explain_subgraph, 0, baseline_value, edge_candidates,
+                                         n_samples=n_samples, return_std=True)
+            if edge_candidates else ({}, {}))
 
         seed_feat_indices = [f for f, _, _, _ in seed_feats]
         seed_shapley = (self.shapley_feature_importance_for_node(
@@ -1207,6 +1232,7 @@ class Explainer(Modelling):
             "top_neighbor_feature_importances": top_neighbor_feats,
             "top_nodes_per_type": top_per_type,
             "node_shapley_std": [[nt, idx, sd] for (nt, idx), sd in node_shapley_std.items()],
+            "edge_shapley_std": [[et, e, sd] for (et, e), sd in edge_shapley_std.items()],
             "n_samples": n_samples,
             "metrics": metrics,
             "save_dir": save_dir,
@@ -1434,7 +1460,7 @@ class Explainer(Modelling):
                 for t, v, sv, sd in zip(types, mean_shifts, mean_signed_shifts, std_shifts)]
         self.plot_node_type_bars(
             rows, os.path.join(save_dir, "aggregate_node_type_importance.png"),
-            f"Aggregate node type importance (n={len(sample)} traces)",
+            f"Aggregate node type importance (n={len(sample)} executions)",
             "Mean value shift if removed (hours)", show_error_bars=True,
         )
 
@@ -1881,8 +1907,8 @@ class Explainer(Modelling):
                        f"({pooling_text}); "
                        f"Shapley on ≤{revisit_n} {revisit_unit} per label")
         else:
-            n_label = (f"top-20 picked by LOO over n={len(sample)} traces; "
-                       f"Shapley on ≤{revisit_n} traces per label")
+            n_label = (f"top-20 picked by LOO over n={len(sample)} executions; "
+                       f"Shapley on ≤{revisit_n} executions per label")
         norm_kw = {}
         if normalize is not None:
             unit = ("elapsed time" + f" (floor {elapsed_floor_h:g} h)" if normalize == 'elapsed'
@@ -2025,8 +2051,8 @@ class Explainer(Modelling):
         ax.set_xticklabels(labels)
         ax.set_yticks(range(len(all_types)))
         ax.set_yticklabels(all_types, fontsize=9)
-        ax.set_xlabel("Prefix depth (n events seen)")
-        ax.set_title("LOO node-type importance by prefix depth (mean |shift|, hours)")
+        ax.set_xlabel("Prefix length (n events seen)")
+        ax.set_title("LOO node-type importance by prefix length (mean |shift|, hours)")
         plt.colorbar(im, ax=ax, shrink=0.8)
         plt.tight_layout()
         heatmap_path = os.path.join(save_dir, "loo_depth_heatmap.png")
@@ -2495,7 +2521,7 @@ class Explainer(Modelling):
         stds = [df[c].std() for c in comp_cols]
         ax.bar(comp_cols, means, yerr=stds, color="#4C72B0", alpha=0.85, capsize=4)
         ax.set_ylabel("Mean dissimilarity component")
-        ax.set_title(f"Aggregate counterfactual dissimilarity breakdown (n={len(df)} traces)")
+        ax.set_title(f"Aggregate counterfactual dissimilarity breakdown (n={len(df)} executions)")
         ax.grid(True, axis="y", alpha=0.3)
         plt.tight_layout()
         plt.savefig(os.path.join(save_dir, "aggregate_cf_components.png"), dpi=150)
@@ -2517,13 +2543,13 @@ class Explainer(Modelling):
         w = 0.35
         fig, ax = plt.subplots(figsize=(9, 4))
         ax.bar([i - w / 2 for i in x], counts_q, w,
-               label=f"Query (#{query_id})", color="#4C72B0", alpha=0.85)
+               label=f"Factual (#{query_id})", color="#4C72B0", alpha=0.85)
         ax.bar([i + w / 2 for i in x], counts_cf, w,
                label=f"CF (#{cf_id})", color="#DD8452", alpha=0.85)
         ax.set_xticks(x)
         ax.set_xticklabels(all_ntypes, rotation=30, ha='right', fontsize=9)
         ax.set_ylabel("Node count")
-        ax.set_title(f"Node type distribution: Query #{query_id} vs. CF #{cf_id}")
+        ax.set_title(f"Node type distribution: Factual #{query_id} vs. CF #{cf_id}")
         ax.legend(fontsize=9)
         ax.grid(True, axis='y', alpha=0.3)
         plt.tight_layout()
@@ -2544,7 +2570,7 @@ class Explainer(Modelling):
         for i, v in enumerate(values):
             ax.text(i, v, f"{v:.3f}", ha='center', va='bottom', fontsize=9)
         ax.set_ylabel("Dissimilarity component score")
-        ax.set_title(f"CF dissimilarity breakdown: Query #{query_id} vs. "
+        ax.set_title(f"CF dissimilarity breakdown: Factual #{query_id} vs. "
                      f"CF #{top_result['order_id']} (total={top_result['dissimilarity']:.3f})")
         ax.grid(True, axis='y', alpha=0.3)
         plt.tight_layout()
@@ -2622,7 +2648,7 @@ class Explainer(Modelling):
         seed_key_q = (self.kpi_viewpoint, 0)
         seed_key_cf = (self.kpi_viewpoint, 0)
         self._draw_hetero_nx(G_q, axes[0], type_colors, seed_key=seed_key_q,
-                              title=f"Query #{query_id}\n{n_q} events, {query_hours:.1f}h predicted",
+                              title=f"Factual #{query_id}\n{n_q} events, {query_hours:.1f}h predicted",
                               id_map=id_map_q)
         self._draw_hetero_nx(G_cf, axes[1], type_colors, seed_key=seed_key_cf,
                               title=f"CF #{cf_id}\n{n_cf} events, {cf_hours:.1f}h predicted",
@@ -2633,7 +2659,7 @@ class Explainer(Modelling):
                           for nt, c in type_colors.items()]
         fig.legend(handles=legend_handles, loc="lower center",
                    ncol=min(len(all_types), 7), fontsize=9, bbox_to_anchor=(0.5, -0.02))
-        fig.suptitle(f"Graph structure comparison: Query #{query_id} vs. CF #{cf_id}", fontsize=12)
+        fig.suptitle(f"Graph structure comparison: Factual #{query_id} vs. CF #{cf_id}", fontsize=12)
         plt.tight_layout(rect=[0, 0.05, 1, 0.95])
         plt.savefig(os.path.join(save_dir, "cf_graph_structure_comparison.png"),
                     dpi=150, bbox_inches='tight')
@@ -2768,7 +2794,7 @@ class Explainer(Modelling):
         seed_key_cf = map_cf[(self.kpi_viewpoint, 0)]
 
         fig, axes = plt.subplots(1, 2, figsize=(16, 8))
-        draw_panel(axes[0], G_q_c, f"Query #{query_id}\n{n_q} events, {query_hours:.1f}h predicted",
+        draw_panel(axes[0], G_q_c, f"Factual #{query_id}\n{n_q} events, {query_hours:.1f}h predicted",
                    seed_key_q, query_only, RED, removed_edges, RED, 'dashed', labels_q)
         draw_panel(axes[1], G_cf_c, f"CF #{cf_id}\n{n_cf} events, {cf_hours:.1f}h predicted",
                    seed_key_cf, cf_only, GREEN, added_edges, GREEN, 'solid', labels_cf)
@@ -2777,19 +2803,19 @@ class Explainer(Modelling):
                                     markerfacecolor=c, markersize=10)
                         for nt, c in type_colors.items()]
         diff_handles = [
-            plt.Line2D([0], [0], marker="o", color="w", label="unique to query",
+            plt.Line2D([0], [0], marker="o", color="w", label="unique to factual",
                        markerfacecolor="w", markeredgecolor=RED, markeredgewidth=2.2, markersize=10),
             plt.Line2D([0], [0], marker="o", color="w", label="unique to CF",
                        markerfacecolor="w", markeredgecolor=GREEN, markeredgewidth=2.2, markersize=10),
             plt.Line2D([0], [0], marker="o", color="w", label="shared, features changed",
                        markerfacecolor="w", markeredgecolor=ORANGE, markeredgewidth=2.2, markersize=10),
             plt.Line2D([0], [0], color=GREEN, lw=2.4, label="edge added (CF only)"),
-            plt.Line2D([0], [0], color=RED, lw=2.4, linestyle='dashed', label="edge removed (query only)"),
+            plt.Line2D([0], [0], color=RED, lw=2.4, linestyle='dashed', label="edge removed (factual only)"),
         ]
         fig.legend(handles=type_handles + diff_handles, loc="lower center",
                   ncol=min(len(type_handles) + len(diff_handles), 9), fontsize=8.5,
                   bbox_to_anchor=(0.5, -0.02))
-        fig.suptitle(f"Highlighted differences: Query #{query_id} vs. CF #{cf_id} "
+        fig.suptitle(f"Highlighted differences: Factual #{query_id} vs. CF #{cf_id} "
                     f"(shared node layout -- differences are directly visible)", fontsize=12)
         plt.tight_layout(rect=[0, 0.05, 1, 0.95])
         plt.savefig(os.path.join(save_dir, "cf_diff_graph.png"), dpi=150, bbox_inches='tight')
@@ -3124,24 +3150,24 @@ class Explainer(Modelling):
                               markerfacecolor=fill, markeredgecolor=edge,
                               markeredgewidth=lw, markersize=10)
         handles = [
-            node_handle("only in query", RED),
+            node_handle("only in factual", RED),
             node_handle("only in CF", GREEN),
             node_handle("in both", GREY),
             node_handle("in both, features differ", GREY, ORANGE, 2.2),
             plt.Line2D([0], [0], color=GREY, lw=1.2, label="link in both"),
-            plt.Line2D([0], [0], color=RED, lw=1.8, linestyle='dashed', label="link only in query"),
+            plt.Line2D([0], [0], color=RED, lw=1.8, linestyle='dashed', label="link only in factual"),
             plt.Line2D([0], [0], color=GREEN, lw=2.0, label="link only in CF"),
         ]
         fig.legend(handles=handles, loc="lower center", ncol=4, fontsize=8.5,
                    bbox_to_anchor=(0.5, -0.02))
         n_q = query_graph['Events'].x.size(0) if 'Events' in query_graph.node_types else 0
         n_cf = cf_graph['Events'].x.size(0) if 'Events' in cf_graph.node_types else 0
-        ax.set_title(f"Union of query #{query_id} ({n_q} events, {query_hours:.1f}h predicted) "
+        ax.set_title(f"Union of factual #{query_id} ({n_q} events, {query_hours:.1f}h predicted) "
                      f"and CF #{cf_id} ({n_cf} events, {cf_hours:.1f}h predicted)\n"
-                     f"{len(shared)} nodes in both, {len(query_only)} only in query, "
+                     f"{len(shared)} nodes in both, {len(query_only)} only in factual, "
                      f"{len(cf_only)} only in CF  |  activity-sequence edit distance: {edit_dist}\n"
                      f"({len(corr['role_matched'])} shared nodes pair two different objects in the "
-                     f"same role, labelled \"query / CF\")",
+                     f"same role, labelled \"factual / CF\")",
                      fontsize=11)
         ax.axis("off")
         plt.tight_layout(rect=[0, 0.07, 1, 1])
@@ -3318,13 +3344,13 @@ class Explainer(Modelling):
         all_types = sorted(set(counts_q) | set(counts_cf))
         differing = [t for t in all_types if counts_q.get(t, 0) != counts_cf.get(t, 0)]
 
-        col_labels = ["Activity", f"Query (#{query_id})", f"CF (#{cf_id})", "Δ", "LOO one-hot Δpred (h)"]
+        col_labels = ["Activity", f"Factual (#{query_id})", f"CF (#{cf_id})", "Δ", "LOO one-hot Δpred (h)"]
         header_colors = ["#EAEAEA", "#4C72B0", "#DD8452", "#EAEAEA", "#EAEAEA"]
 
         if not differing:
             fig, ax = plt.subplots(figsize=(6, 1.6))
             ax.axis('off')
-            ax.set_title(f"Event-type differences: Query #{query_id} vs. CF #{cf_id}",
+            ax.set_title(f"Event-type differences: Factual #{query_id} vs. CF #{cf_id}",
                          fontsize=10)
             ax.text(0.5, 0.5, "No activity-type differences", ha='center', va='center',
                     fontsize=10, transform=ax.transAxes)
@@ -3358,7 +3384,7 @@ class Explainer(Modelling):
 
             fig, ax = plt.subplots(figsize=(8.5, 0.55 * len(rows) + 1.2))
             ax.axis('off')
-            ax.set_title(f"Event-type differences: Query #{query_id} vs. CF #{cf_id}",
+            ax.set_title(f"Event-type differences: Factual #{query_id} vs. CF #{cf_id}",
                          fontsize=10)
             table = ax.table(cellText=rows, colLabels=col_labels, loc='center',
                               cellLoc='center')
@@ -3393,7 +3419,7 @@ class Explainer(Modelling):
                  'query_loo_onehot_shift_hours': (shifts[i] / 3600.0) if shifts[i] is not None else None}
                 for i, t in enumerate(differing)
             ])
-            print(f"\nEvent-type differences: Query #{query_id} vs. CF #{cf_id}")
+            print(f"\nEvent-type differences: Factual #{query_id} vs. CF #{cf_id}")
             print(diff_table.to_string(index=False))
             diff_table.to_csv(os.path.join(save_dir, "cf_event_type_diff.csv"), index=False)
 
@@ -3420,12 +3446,12 @@ class Explainer(Modelling):
             rows.append([fname, qv, cv, cv - qv])
         rows.sort(key=lambda r: abs(r[3]), reverse=True)
 
-        col_labels = ["Feature", f"Query (#{query_id})", f"CF (#{cf_id})", "Δ"]
+        col_labels = ["Feature", f"Factual (#{query_id})", f"CF (#{cf_id})", "Δ"]
         header_colors = ["#EAEAEA", "#4C72B0", "#DD8452", "#EAEAEA"]
 
         fig, ax = plt.subplots(figsize=(7, 0.55 * len(rows) + 1.2))
         ax.axis('off')
-        ax.set_title(f"{vp} feature differences: Query #{query_id} vs. CF #{cf_id}",
+        ax.set_title(f"{vp} feature differences: Factual #{query_id} vs. CF #{cf_id}",
                      fontsize=10)
         cell_text = [[fname, f"{qv:.3f}", f"{cv:.3f}", f"{delta:+.3f}"]
                      for fname, qv, cv, delta in rows]
@@ -3754,8 +3780,8 @@ class Explainer(Modelling):
             ax.set_yticks(range(heat_t.shape[0]))
             feat_labels = [fnames[j] if j < len(fnames) else f"feat_{j}" for j in range(heat_t.shape[0])]
             ax.set_yticklabels(feat_labels, fontsize=8)
-            ax.set_xlabel("Prefix depth (n events seen)")
-            ax.set_title(f"{node_type} feature attribution by prefix depth (mean |{method}|)")
+            ax.set_xlabel("Prefix length (n events seen)")
+            ax.set_title(f"{node_type} feature attribution by prefix length (mean |{method}|)")
             plt.colorbar(im, ax=ax, shrink=0.8)
             plt.tight_layout()
             suffix = method.lower()
@@ -4466,7 +4492,7 @@ class Explainer(Modelling):
                         str(v), ha='center', va='bottom', fontsize=9, color='#0b0b0b')
         ax.set_xticks(range(top_k + 1))
         ax.set_xlabel(f"Nodes agreeing (out of top-{top_k})")
-        ax.set_ylabel("Number of traces")
+        ax.set_ylabel("Number of executions")
         ax.set_title(f"LOO vs. GNNExplainer top-{top_k} node overlap "
                      f"(n={len(table)} traces, mean={mean_overlap:.2f}/{top_k})",
                      fontsize=11, loc='left')
@@ -4524,7 +4550,7 @@ class Explainer(Modelling):
         fig, ax = plt.subplots(figsize=(8.5, 0.55 * len(type_rows) + 1.4))
         ax.axis('off')
         ax.set_title(f"Top {top_k} node types by aggregate GNNExplainer importance, "
-                     f"with LOO's aggregate shift (n={len(table)} traces)", fontsize=10)
+                     f"with LOO's aggregate shift (n={len(table)} executions)", fontsize=10)
         ttable = ax.table(cellText=cell_text, colLabels=col_labels, loc='center', cellLoc='center')
         ttable.auto_set_font_size(False)
         ttable.set_fontsize(9)
@@ -5014,7 +5040,7 @@ class Explainer(Modelling):
                     for r in type_table_rows]
         self.plot_node_type_bars(
             bar_rows, png_path,
-            f"GNNExplainer-identified node impact by type (n={len(table)} traces)",
+            f"GNNExplainer-identified node impact by type (n={len(table)} executions)",
             "Mean LOO impact if masked (hours)", show_error_bars=True,
             secondary_series=[r['selection_count'] for r in type_table_rows],
             secondary_label="Times selected",
