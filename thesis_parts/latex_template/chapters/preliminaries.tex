@@ -186,7 +186,7 @@
         
     \section{Predictive process monitoring on object-centric processes}
     \label{sec:dataset_GNNS}
-        This section will explain how, following the approach for graph encoding first proposed by Adams et al. and explained in Section 2, the native object-centric structure recorded in OCELs can be maintained, both when training the model and when encoding the running process executions whose KPI is predicted. This approach is favored over a flattened tabular representation since it avoids problems such as deficiency, convergence, and divergence. Predictions will be obtained using graph-based predictive models, such as graph neural networks (GNNs), which are designed to operate directly on graph structured data, learning not just from the features present in the data itself but also from the underlying structure connecting the components.
+        This section will explain how, following the approach for graph encoding first proposed by Adams et al. and explained in Section 2, the native object-centric structure recorded in OCELs can be maintained, both when training the model and when encoding the running process executions whose KPI is predicted. This approach is favored over a flattened tabular representation since it avoids problems such as deficiency, convergence, and divergence \cite{vanderaalst2019}. Predictions will be obtained using graph-based predictive models, such as graph neural networks (GNNs), which are designed to operate directly on graph structured data, learning not just from the features present in the data itself but also from the underlying structure connecting the components.
 
         The proposed GNN model is trained on a set of labeled examples known as the training set which is defined as a set of pairs $(x,y)\in \mathcal{X} \times \mathcal{Y}$, where $\mathcal{X}$ is the set of encoded prefixes, each a heterogeneous graph whose nodes carry feature vectors (the independent variables, also known as features, with their values), and $\mathcal{Y}$ is the dependent variable which is encoded with the value the stakeholder wishes to predict.
 
@@ -236,7 +236,7 @@
         
     \section{Explainability methods}
     \label{sec:dataset_explanations}
-        This section introduces the existing explainability methods on which the framework of Chapter~\ref{chp:framework} builds: methods based on perturbation (Leave-One-Out, Shapley Values and GNNExplainer), methods based on gradients and feature attribution (Gradient ⋅ Input and Integrated Gradients), counterfactual explanations together with a graph dissimilarity measure, and explanation-quality metrics. How these methods are adapted and combined in this thesis is described in Chapter~\ref{chp:framework}.
+        This section introduces the existing explainability methods on which the framework of Chapter~\ref{chp:framework} builds: methods based on perturbation (Leave-One-Out, Shapley Values and GNNExplainer), methods based on gradients and feature attribution (Gradient $\cdot$ Input and Integrated Gradients), counterfactual explanations together with a graph dissimilarity measure, and explanation-quality metrics. How these methods are adapted and combined in this thesis is described in Chapter~\ref{chp:framework}.
 
         The methods chosen reflect the current state of explainability approaches available for use on heterogeneous graph models. As explained in Section \ref{sec:rw_pert_exp} other methods were investigated but were not chosen because of either a lack of a publicly available code implementation or an inability to translate the explanation model into the currently used framework.
 
@@ -312,15 +312,15 @@
                 Given a target node $v_i\in N$ and a target output $\hat{y}_i =\Phi_z(p,X)[v_i]$, the goal is to compute the attribution scores $S$ where $S = \{S_t\}_{t\in NT}$ and $S_t \in \mathbb{R}^{|N_t| \times |\mathcal{F}_t|}$ estimating the importance of every node and feature combination. Thus, the element $S_t[k,l]$ of the attribution score matrix provides an estimate of how much the $l$-th feature of the $k$-th node of type $t$, $X_t[k,l]$, affected the output $\hat{y}_i$. In this thesis the target node is always the viewpoint node, $v_i=v$, and the output is the standardized prediction, so attribution scores are expressed in standard deviations of the target (multiplying by $\sigma_y$ converts them to time units).
             \end{definition}
             
-            In the work, two different gradient/feature-based methods are used for calculating the importance of each feature: Gradient ⋅ Input and Integrated Gradients. 
+            In the work, two different gradient/feature-based methods are used for calculating the importance of each feature: Gradient $\cdot$ Input and Integrated Gradients. 
 
-            \begin{definition}[Gradient ⋅ Input Explanation \cite{zhai2025}]
+            \begin{definition}[Gradient $\cdot$ Input Explanation \cite{zhai2025}]
             \label{def:grad_input}
-                Given a trained model $\Phi$, a process execution $p=(N,A)$, a target node $v_i\in N$ and a target output $\hat{y}_i=\Phi_z(p,X)[v_i]$ the Gradient ⋅ Input feature attribution scores are defined as
+                Given a trained model $\Phi$, a process execution $p=(N,A)$, a target node $v_i\in N$ and a target output $\hat{y}_i=\Phi_z(p,X)[v_i]$ the Gradient $\cdot$ Input feature attribution scores are defined as
                 $S_t^{G\cdot I}[k,l]=X_t[k,l]\cdot\frac{\partial \hat{y}_i}{\partial X_t[k,l]}=X_t[k,l]\cdot\frac{\partial \Phi_z(p,X)[v_i]}{\partial X_t[k,l]}$.
             \end{definition}
             
-            The main advantages of the Gradient ⋅ Input method are its conceptual simplicity, its computational efficiency and its ability to provide an accurate capture of the behavior of the model around an input. However, its attributions may be unreliable if the function of the considered model saturates for a given input or if it is highly irregular and results in a problem of shattered gradients. Because of these problems The second chosen method, Integrated Gradients, is defined as follows.
+            The main advantages of the Gradient $\cdot$ Input method are its conceptual simplicity, its computational efficiency and its ability to provide an accurate capture of the behavior of the model around an input. However, its attributions may be unreliable if the function of the considered model saturates for a given input or if it is highly irregular and results in a problem of shattered gradients. Because of these problems The second chosen method, Integrated Gradients, is defined as follows.
 
             \begin{definition}[Integrated Gradients Explanation \cite{zhai2025}]
             \label{def:int_grad}
@@ -331,7 +331,7 @@
                 The scores satisfy completeness, $\sum_{t,k,l}S_t^{IG}[k,l]=\Phi_z(p,X)[v_i]-\Phi_z(p,\overline X)[v_i]$.
             \end{definition}
             
-            The Integrated Gradients method solves the problems of the Gradient ⋅ Input method by not only considering the gradient at the explained input instance, but rather, by calculating an aggregate gradient on the path from some suitable reference to the current input.
+            The Integrated Gradients method solves the problems of the Gradient $\cdot$ Input method by not only considering the gradient at the explained input instance, but rather, by calculating an aggregate gradient on the path from some suitable reference to the current input.
 
         \subsection{Counterfactual explanations}
         \label{sec:dataset_cf}
@@ -367,11 +367,11 @@
             \]
             \end{definition}
 
-            The characterization used here is adapted rather than taken verbatim from the literature. The usual characterization score is a weighted harmonic mean of $Fidelity^+$ and $1-Fidelity^-$, which requires both fidelities to lie in $[0,1]$, as they do for classifiers. The ratio above is scale-free and therefore applicable to unbounded regression shifts.
+            The characterization used here is adapted rather than taken verbatim from the literature. The usual characterization score \cite{amara2022} is a weighted harmonic mean of $Fidelity^+$ and $1-Fidelity^-$, which requires both fidelities to lie in $[0,1]$, as they do for classifiers. The ratio above is scale-free and therefore applicable to unbounded regression shifts.
 
             Sparsity is used to quantify the proportion of features that are deemed significant by the explanation. Sparsity theory proposes that efficient explanations ought to be succinct, emphasizing only the key input elements and overlooking the remainder. Ideally, the sparsity value of an explanation would be high, indicating that the explanation is more effective in identifying the most significant features of the input while discarding those that are unimportant. This measure provides a way to quantify the overall conciseness and interpretability of the explanations provided. The following formalization adapts the sparsity metric proposed by Stevens et al. \cite{stevens2022} to this thesis's node/edge-level explanation setting.
 
-            \begin{definition}[Sparsity Metric of an Explanation \cite{stevens2022}]
+            \begin{definition}[Sparsity Metric of an Explanation \cite{yuan2022}]
             \label{def:sparsity}
             Let $p=(N,A)$ be a process execution and $m=(m_N,m_A)$ an explanation as in Definition \ref{def:fidelity}, with $m_N\subseteq N$ and $m_A \subseteq A$ denoting the nodes (including the viewpoint node) and edges respectively that $m$ identifies as important. The node sparsity of $m$ is
             $Sparsity_N(m)=1-\frac{|m_N|}{|N|}$

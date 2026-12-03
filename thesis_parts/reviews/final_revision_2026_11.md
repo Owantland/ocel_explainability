@@ -164,3 +164,26 @@ R14 / R18 / R25 / R26 sweeps:
 
 **Not done:** the side-by-side visual comparison of each annotated page with the current PDF. Every
 item was verified in the source instead.
+
+## Update 2026-12-03
+
+**User edits of 11-29 evening, kept by user decision.** A PDF-text diff (11-29 15:56 build vs. 12-03 build) shows that the user's evening edits undid F2 (`preliminaries.tex:202` cites galantiDeleoni2024 + smit2024 again), F3 (`preliminaries.tex:350` and `framework.tex:103` say Zhai's structure metric is a node-count difference) and F8 (both visible overfull lines are back).
+- The same edits also removed de Leoni's comment-G sentence and the "process terms" paragraph from the intro, and the "deployed ≠ sweep winner" disclosure from models/results.
+- On 2026-12-03 the user chose to **keep all of these edits**. Do not re-flag them as regressions.
+- F3 was re-verified against Zhai's paper ("absolute difference between the numbers of edges") and code (`abs(len(e1)-len(e2))/max(...)`). The current text is factually at odds with the source; the user is aware.
+
+**F10–F20 applied 2026-12-03 (F16, optional, skipped):**
+- F10: Sparsity → `yuan2022`.
+- F11: `amara2022` for characterization.
+- F12: `adams2022, gherissi2023`.
+- F13: "adapted from" on the feature, edge-type and structure titles; node type left unchanged.
+- F14: `fey2019` cited as software.
+- F15: `vanderaalst2019` at prelim divergence, `meyes2019` at RW ablation.
+- F17: copy edits.
+- F18: 10× `Gradient $\cdot$ Input`, with `\texorpdfstring` in the §4.3 title.
+- F19: short LoF captions (3 entries).
+- F20: abstract "aims to provide".
+- Edge-type formula set as display math, to avoid a new overfull line from the longer title.
+- **Build:** 125 pp, 0 undefined refs, 2 overfull lines (the F8 ones, kept).
+
+**Still open:** B-R2a (abstract repetition; the illegible word needs the user's reading).
