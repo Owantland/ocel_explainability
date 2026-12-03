@@ -1,0 +1,365 @@
+{
+  "kpi": "om_payorder",
+  "label": "Order Management / Orders \u2192 PayOrder",
+  "order_id": 1974,
+  "true_hours": 117.77777820230358,
+  "seed": 0,
+  "n_samples": 100,
+  "top_k": 8,
+  "predicted_hours": 83.50970486111112,
+  "n_events": 11,
+  "nodes": [
+    {
+      "label": "Events: ReorderItem",
+      "signed_hours": -64.21845720486111,
+      "std_hours": 9.880997249028429
+    },
+    {
+      "label": "Events: PackageDelivered",
+      "signed_hours": -21.551682378472222,
+      "std_hours": 9.265310160649797
+    },
+    {
+      "label": "Customers: Celtica Green Farms Oy",
+      "signed_hours": -11.059612065972223,
+      "std_hours": 1.3311945154193756
+    },
+    {
+      "label": "Events: ConfirmOrder",
+      "signed_hours": -8.300248350694444,
+      "std_hours": 8.314608246731328
+    },
+    {
+      "label": "Events: PlaceOrder",
+      "signed_hours": -5.94148203125,
+      "std_hours": 1.7544898530002564
+    },
+    {
+      "label": "Events: CreatePackage",
+      "signed_hours": 3.0966587673611112,
+      "std_hours": 1.7475590482560655
+    },
+    {
+      "label": "Items: i-887574",
+      "signed_hours": 2.115075954861111,
+      "std_hours": 0.9013493117734059
+    },
+    {
+      "label": "Items: i-887573",
+      "signed_hours": -1.7467000868055556,
+      "std_hours": 0.6700706130655506
+    }
+  ],
+  "edges": [
+    {
+      "label": "Items i-887576 \u2192 Orders o-991974",
+      "signed_hours": -66.75334270833334,
+      "std_hours": 32.11267245547296
+    },
+    {
+      "label": "Events ReorderItem \u2192 Items i-887576",
+      "signed_hours": -30.47228185763889,
+      "std_hours": 34.742236961018016
+    },
+    {
+      "label": "Items i-887575 \u2192 Orders o-991974",
+      "signed_hours": -10.776143229166665,
+      "std_hours": 13.929502200206155
+    },
+    {
+      "label": "Events PlaceOrder \u2192 Orders o-991974",
+      "signed_hours": 7.309780815972222,
+      "std_hours": 3.1735889533573505
+    },
+    {
+      "label": "Customers Celtica Green Farms Oy \u2192 Orders o-991974",
+      "signed_hours": 7.060485763888889,
+      "std_hours": 4.417136393148954
+    },
+    {
+      "label": "Events PackageDelivered \u2192 Items i-887573",
+      "signed_hours": -6.194153125,
+      "std_hours": 10.578521146755142
+    },
+    {
+      "label": "Items i-887573 \u2192 Orders o-991974",
+      "signed_hours": 5.880923263888889,
+      "std_hours": 15.56968114466578
+    },
+    {
+      "label": "Items i-887574 \u2192 Orders o-991974",
+      "signed_hours": 5.3671444444444445,
+      "std_hours": 6.087983287300113
+    }
+  ],
+  "viewpoint": "Orders",
+  "feature_names": [
+    "price",
+    "n_items",
+    "total_weight",
+    "n_products",
+    "n_packages"
+  ],
+  "seed_feats": [
+    [
+      4,
+      14721.860625,
+      false,
+      -14721.860625
+    ],
+    [
+      3,
+      11530.155,
+      false,
+      -11530.155
+    ],
+    [
+      1,
+      9968.6075,
+      false,
+      -9968.6075
+    ],
+    [
+      2,
+      8650.31625,
+      false,
+      -8650.31625
+    ],
+    [
+      0,
+      5675.871875,
+      false,
+      -5675.871875
+    ]
+  ],
+  "gradient": {
+    "InputXGradient": [
+      -0.0074692158959805965,
+      -0.013618622906506062,
+      -0.012180989608168602,
+      -0.018051501363515854,
+      -0.020952824503183365
+    ],
+    "IntegratedGradients": [
+      -0.004930699244141579,
+      -0.009370396845042706,
+      -0.00621796166524291,
+      -0.012223190627992153,
+      -0.018227387219667435
+    ]
+  },
+  "top_node": {
+    "type": "Events",
+    "idx": 9,
+    "label": "Events: ReorderItem",
+    "feature_names": [
+      "ConfirmOrder",
+      "CreatePackage",
+      "FailedDelivery",
+      "ItemOutOfStock",
+      "PackageDelivered",
+      "PayOrder",
+      "PaymentReminder",
+      "PickItem",
+      "PlaceOrder",
+      "ReorderItem",
+      "SendPackage",
+      "elapsed_h",
+      "waiting_h",
+      "hour_sin",
+      "hour_cos",
+      "dow_sin",
+      "dow_cos",
+      "c3_ConfirmOrder",
+      "c3_CreatePackage",
+      "c3_FailedDelivery",
+      "c3_ItemOutOfStock",
+      "c3_PackageDelivered",
+      "c3_PayOrder",
+      "c3_PaymentReminder",
+      "c3_PickItem",
+      "c3_PlaceOrder",
+      "c3_ReorderItem",
+      "c3_SendPackage",
+      "o1_Orders",
+      "o1_Customers",
+      "o1_Employees",
+      "o1_Items",
+      "o1_Products",
+      "o1_Packages"
+    ],
+    "shapley": [
+      [
+        9,
+        159438.4821875,
+        false,
+        -159438.4821875
+      ],
+      [
+        12,
+        44437.734375,
+        false,
+        -44437.734375
+      ],
+      [
+        26,
+        14709.5559375,
+        false,
+        -14709.5559375
+      ],
+      [
+        20,
+        9040.8571875,
+        false,
+        -9040.8571875
+      ],
+      [
+        15,
+        4945.8171875,
+        false,
+        4945.8171875
+      ]
+    ],
+    "gradient": {
+      "InputXGradient": [
+        -0.002760168630629778,
+        0.0006360053666867316,
+        0.0009956823196262121,
+        0.003580817487090826,
+        0.0006330394535325468,
+        -0.0,
+        -0.0005057877860963345,
+        -0.004899801220744848,
+        -0.006890012416988611,
+        -0.158653125166893,
+        8.919734682422131e-05,
+        0.007526181172579527,
+        -0.05344206839799881,
+        -0.003776918165385723,
+        0.001346670906059444,
+        0.007720122113823891,
+        -0.0029935103375464678,
+        0.0032158643007278442,
+        0.004018823150545359,
+        -0.000258247455349192,
+        -0.01106329821050167,
+        -0.0015633825678378344,
+        -0.0,
+        -0.0011458966182544827,
+        -0.002081630751490593,
+        -0.0,
+        -0.02009579725563526,
+        0.0001394520659232512,
+        -0.0,
+        -0.0,
+        -0.00742643978446722,
+        -0.004721774719655514,
+        0.00022484298096969724,
+        -0.0001737832644721493
+      ],
+      "IntegratedGradients": [
+        -0.004600269719958305,
+        0.001125005423091352,
+        0.0018068264471367002,
+        0.005578883923590183,
+        0.0009224697714671493,
+        -0.0,
+        -0.0006676248158328235,
+        -0.007150815799832344,
+        -0.011903065256774426,
+        -0.24990679323673248,
+        0.00014145577733870596,
+        0.012186119332909584,
+        -0.08471398055553436,
+        -0.006567539647221565,
+        0.0030433309730142355,
+        0.013177446089684963,
+        -0.005706037860363722,
+        0.004165347199887037,
+        0.007138009648770094,
+        -0.00040723488200455904,
+        -0.018387505784630775,
+        -0.0031403126195073128,
+        -0.0,
+        -0.0016040574992075562,
+        -0.0030396804213523865,
+        0.0,
+        -0.03399697691202164,
+        0.00045966438483446836,
+        0.0,
+        0.0,
+        -0.01106071937829256,
+        -0.006953852251172066,
+        0.0003950610407628119,
+        -0.0005068251630291343
+      ]
+    }
+  },
+  "metrics": {
+    "fidelity_plus": 125.139375,
+    "fidelity_minus": 1.3682465277777778,
+    "characterization_score": 0.989184473541957,
+    "node_sparsity": 0.65625,
+    "edge_sparsity": 0.9622641509433962,
+    "pred_complement_hours": 208.64907986111112,
+    "pred_subgraph_hours": 82.14145833333333,
+    "explanation_nodes": 11,
+    "explanation_arcs": 8,
+    "graph_nodes": 32,
+    "graph_arcs": 212
+  },
+  "cf": {
+    "query_id": 1974,
+    "query_events": 4,
+    "query_pred_hours": 257.28619791666665,
+    "candidates": [
+      {
+        "order_id": 1944,
+        "n_events": 5,
+        "pred_hours": 193.36934027777778,
+        "dissimilarity": 0.6950876093105647,
+        "components": {
+          "feat": 0.45346081505219143,
+          "type": 0.10526315789473684,
+          "edge": 0.06818181818181823,
+          "struct": 0.06818181818181818
+        }
+      },
+      {
+        "order_id": 1890,
+        "n_events": 5,
+        "pred_hours": 147.74291666666667,
+        "dissimilarity": 0.795297491716014,
+        "components": {
+          "feat": 0.45085304727156955,
+          "type": 0.16666666666666663,
+          "edge": 0.1777777777777778,
+          "struct": 0.0
+        }
+      },
+      {
+        "order_id": 1883,
+        "n_events": 5,
+        "pred_hours": 217.08288194444444,
+        "dissimilarity": 0.8107931843657928,
+        "components": {
+          "feat": 0.4420502508680026,
+          "type": 0.11111111111111116,
+          "edge": 0.14893617021276595,
+          "struct": 0.10869565217391304
+        }
+      }
+    ],
+    "union_shared": 16,
+    "query_only": [
+      "Events: ConfirmOrder"
+    ],
+    "cf_only": [
+      "Employees: Warehousing",
+      "Events: ConfirmOrder",
+      "Events: ItemOutOfStock"
+    ],
+    "feat_changed": 1,
+    "rule": "same execution as the other three methods"
+  }
+}

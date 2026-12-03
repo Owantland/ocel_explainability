@@ -136,7 +136,7 @@ def _draw_panel(e, graph, ax, type_colors, seed_key, explanation_keys, title):
     ax.axis("off")
 
 
-def _render_metrics_table(metrics, save_path):
+def _render_metrics_table(metrics, save_path, title=None):
     rows = [
         ("Fidelity+", "|ŷ − Φ(p⁻ᵐ, X⁻ᵐ)|", f"{metrics['fidelity_plus']:.2f}h",
          "Higher is better (removing the explanation should shift the prediction)"),
@@ -163,7 +163,9 @@ def _render_metrics_table(metrics, save_path):
 
     fig, ax = plt.subplots(figsize=(13, total_lines * 0.45 + 1.2))
     ax.axis('off')
-    ax.set_title(f"Explanation-quality metrics — {KPI_LABEL}, order_id={ORDER_ID}", fontsize=12)
+    if title is None:
+        title = f"Explanation-quality metrics — {KPI_LABEL}, order_id={ORDER_ID}"
+    ax.set_title(title, fontsize=12)
     table = ax.table(cellText=wrapped_rows, colLabels=col_labels, loc='center', cellLoc='left',
                       colWidths=[0.14, 0.26, 0.09, 0.51])
     table.auto_set_font_size(False)

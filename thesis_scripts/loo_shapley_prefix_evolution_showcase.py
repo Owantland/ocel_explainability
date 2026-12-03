@@ -22,6 +22,7 @@ Usage:
 import argparse
 import json
 import os
+import random
 import shutil
 
 import matplotlib.pyplot as plt
@@ -39,6 +40,10 @@ PNG_PATH = os.path.join(OUT_DIR, "loo_shapley_prefix_evolution_showcase.png")
 # used to be a manual one-time rename with no re-sync path; promoted automatically
 # now, same pattern as promote_aggregate_shapley_global_figures.py.
 BUILD_PNG_PATH = os.path.join(BUILD_DIR, "prefix_evolution.png")
+
+# Same whisker style as the dashboard's single-trace bars (dashboard/charts.py plot_shapley_bars).
+WHISKER_KW = dict(ecolor="black", elinewidth=0.8, capsize=2.5, alpha=0.7)
+SEED = 0
 
 KPI_ORDER = [
     "Order Management / Orders -> PayOrder",
@@ -69,7 +74,10 @@ def collect(kpi_label, database, cant, n_events):
     e.model.eval()
     print(f"task_id: {e.task_id}")
 
+    # Seeded so the permutation sampling (global `random`, see _permutation_shapley) is reproducible.
+    random.seed(SEED)
     result = e.explain_trace_shapley(order_id, top_k=TOP_N, n_samples=100, n_events=n_events)
+    std_lookup = {(nt, int(idx)): sd / 3600.0 for nt, idx, sd in result.get('node_shapley_std', [])}
 
     nodes_csv = os.path.join(result['save_dir'], 'top_nodes_per_type.csv')
     nodes_df = pd.read_csv(nodes_csv)
@@ -86,8 +94,11 @@ def collect(kpi_label, database, cant, n_events):
         'n_events': n_events,
         'true_hours': true_h,
         'predicted_hours': result['predicted_hours'],
+        'n_samples': result.get('n_samples', 100),
+        'seed': SEED,
         'rows': [
-            {'label': f"{r.node_type}: {r.identifier}", 'signed_shift_hours': r.signed_shift_hours}
+            {'label': f"{r.node_type}: {r.identifier}", 'signed_shift_hours': r.signed_shift_hours,
+             'std_hours': std_lookup.get((r.node_type, int(r.node_idx)), 0.0)}
             for r in top.itertuples()
         ],
     }
@@ -107,9 +118,10 @@ def _plot_panel(ax, entry, title_extra, xlim):
     rows = sorted(entry['rows'], key=lambda r: r['signed_shift_hours'])
     labels = [r['label'] for r in rows]
     values = [r['signed_shift_hours'] for r in rows]
+    stds = [r.get('std_hours', 0.0) if entry.get('n_samples', 100) > 1 else 0.0 for r in rows]
     colors = ['#e15759' if v > 0 else '#4e79a7' for v in values]
 
-    ax.barh(range(len(labels)), values, color=colors)
+    ax.barh(range(len(labels)), values, color=colors, xerr=stds, error_kw=WHISKER_KW)
     ax.set_yticks(range(len(labels)))
     ax.set_yticklabels(labels, fontsize=8)
     ax.axvline(0, color='black', linewidth=0.8)
@@ -136,17 +148,17 @@ def render():
         early_entry = early_data[kpi_label]
         late_entry = last_event_data[kpi_label]
 
-        both_vals = ([r['signed_shift_hours'] for r in early_entry['rows']] +
-                     [r['signed_shift_hours'] for r in late_entry['rows']])
-        span = max(abs(min(both_vals)), abs(max(both_vals))) * 1.1
+        # Span covers |mean| + std so no whisker is clipped by the shared x-limits.
+        span = max(abs(r['signed_shift_hours']) + r.get('std_hours', 0.0)
+                   for r in early_entry['rows'] + late_entry['rows']) * 1.1
         xlim = (-span, span)
 
         _plot_panel(axes[row, 0], early_entry, f"{kpi_label}\n(early prefix)", xlim)
         _plot_panel(axes[row, 1], late_entry, f"{kpi_label}\n(last event)", xlim)
 
-    fig.suptitle("LOO-identified, Shapley-quantified explanation — same trace, early prefix "
+    fig.suptitle("LOO-identified, Shapley-quantified explanation — same execution, early prefix "
                  "vs. last event\n(red = pushes prediction later, blue = pushes prediction "
-                 "earlier)", fontsize=12)
+                 "earlier; whiskers = ±1 std across 100 sampled permutations)", fontsize=12)
     plt.tight_layout(rect=[0, 0, 1, 0.97])
     plt.savefig(PNG_PATH, dpi=150, bbox_inches='tight')
     plt.close()

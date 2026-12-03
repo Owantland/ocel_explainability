@@ -66,8 +66,8 @@ def render(df, po, sm):
         ax.plot([-lim, lim], [-lim, lim], color="gray", linewidth=0.6, linestyle=":")
         ax.axhline(0, color="gray", linewidth=0.5); ax.axvline(0, color="gray", linewidth=0.5)
         ax.set_xlabel("LOO signed shift (hours)"); ax.set_ylabel("Shapley value (hours)")
-        ax.set_title(f"{label}\nper-order ρ median {row.rho_median:.2f} "
-                     f"[IQR {row.rho_q1:.2f}–{row.rho_q3:.2f}], {int(row.n_orders)} orders", fontsize=9)
+        ax.set_title(f"{label}\nper-execution ρ median {row.rho_median:.2f} "
+                     f"[IQR {row.rho_q1:.2f}–{row.rho_q3:.2f}], {int(row.n_orders)} executions", fontsize=9)
         ax.grid(True, alpha=0.3)
     ax = axes[-1]
     labels = [l for l, _, _ in KPIS]
@@ -77,8 +77,8 @@ def render(df, po, sm):
         ax.scatter(np.random.default_rng(0).normal(i, 0.05, len(v)), v, s=14, alpha=0.7, color="#e15759")
     ax.set_xticks(range(1, len(labels) + 1))
     ax.set_xticklabels([l.split(" / ")[1] for l in labels], fontsize=8, rotation=15)
-    ax.set_ylabel("Spearman's ρ per order"); ax.set_ylim(-1.05, 1.05)
-    ax.set_title("Per-order rank agreement", fontsize=10); ax.grid(True, axis="y", alpha=0.3)
+    ax.set_ylabel("Spearman's ρ per execution"); ax.set_ylim(-1.05, 1.05)
+    ax.set_title("Per-execution rank agreement", fontsize=10); ax.grid(True, axis="y", alpha=0.3)
     plt.tight_layout()
     png = os.path.join(OUT_DIR, "loo_vs_shapley_agreement.png")
     plt.savefig(png, dpi=150, bbox_inches="tight"); plt.close()

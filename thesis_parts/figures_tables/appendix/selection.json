@@ -1,0 +1,52 @@
+{
+  "om_payorder": {
+    "order_id": 1974,
+    "true_hours": 117.77777820230358,
+    "n_last_event_executions": 235,
+    "cf_query_id": 1974,
+    "cf_query_events": 4,
+    "cf_id": 1944,
+    "cf_events": 5,
+    "cf_rule": "same execution as the other three methods"
+  },
+  "om_packagedelivered": {
+    "order_id": 1909,
+    "true_hours": 33.33333319588668,
+    "n_last_event_executions": 249,
+    "cf_query_id": 1752,
+    "cf_query_events": 4,
+    "cf_id": 1918,
+    "cf_events": 4,
+    "cf_rule": "first test execution (ascending id) that qualifies"
+  },
+  "logistics_depart": {
+    "order_id": 917,
+    "true_hours": 27.843334675033887,
+    "n_last_event_executions": 138,
+    "cf_query_id": 864,
+    "cf_query_events": 4,
+    "cf_id": 956,
+    "cf_events": 4,
+    "cf_rule": "first test execution (ascending id) that qualifies"
+  },
+  "logistics_loadtovehicle": {
+    "order_id": 915,
+    "true_hours": 1.6999946143540243,
+    "n_last_event_executions": 140,
+    "cf_query_id": 861,
+    "cf_query_events": 5,
+    "cf_id": 928,
+    "cf_events": 5,
+    "cf_rule": "first test execution (ascending id) that qualifies"
+  },
+  "iot_evaluatetruckexit": {
+    "order_id": 1978,
+    "true_hours": 1.3888882192803753,
+    "n_last_event_executions": 142,
+    "cf_query_id": 1978,
+    "cf_query_events": 5,
+    "cf_id": 1852,
+    "cf_events": 5,
+    "cf_rule": "same execution as the other three methods"
+  }
+}

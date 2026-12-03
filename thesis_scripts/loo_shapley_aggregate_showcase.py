@@ -121,7 +121,7 @@ def render():
         ax.set_yticklabels(labels, fontsize=9)
         ax.axvline(0, color='black', linewidth=0.8)
         ax.set_xlabel("Mean signed Shapley shift (hours)")
-        ax.set_title(f"{kpi_label}\n(n_traces={entry['n_traces']}, error bars = ±1 std)",
+        ax.set_title(f"{kpi_label}\n(n={entry['n_traces']} executions, error bars = ±1 std)",
                      fontsize=10)
         ax.grid(True, axis='x', alpha=0.3)
 

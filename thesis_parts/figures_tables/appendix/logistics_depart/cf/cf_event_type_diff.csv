@@ -1,0 +1,3 @@
+activity,query_count,cf_count,delta,query_loo_onehot_shift_hours
+OrderEmptyContainers,0,1,1,
+PickUpEmptyContainer,1,0,-1,1.7337152777777778

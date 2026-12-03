@@ -95,7 +95,7 @@ def render(df):
                     label='k-dim GNN' if model == 'kdim' else model)
         n = sub['n_test_prefixes'].astype(int).tolist()
         ax.set_title(f"{label}\nprefixes per bin: {', '.join(map(str, n))}", fontsize=10)
-        ax.set_xlabel("Prefix depth (events)")
+        ax.set_xlabel("Prefix length (events)")
         ax.set_ylabel("MAE (hours)")
         ax.legend(fontsize=9)
         ax.grid(True, alpha=0.3)
