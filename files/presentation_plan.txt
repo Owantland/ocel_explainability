@@ -1,93 +1,87 @@
 Presentation Plan:
-	A sketch of how the thesis presentation should be structured. The presentation time is around 40 minutes and the goal is to present the most important results of the thesis to a panel of teachers who have already read the full version.
-	Since the panel has read the thesis, background is kept short and most of the time goes to the framework, the evidence that it works, and its limitations. Model accuracy is context, not the contribution.
+	A sketch of how the thesis presentation should be structured. Format (revised 2026-12-04): a 20-minute talk followed by 20 minutes of questions, in front of a panel of teachers who have already read the full version.
+	Since the panel has read the thesis, the talk carries only the argument: the four questions, the evidence that each answer works, and the main finding and limitations. Everything that only supports an answer lives in backup slides, because the Q&A half carries as much weight as the talk. Model accuracy is context, not the contribution.
 	Spine of the talk: the four questions a stakeholder might ask (Introduction, Conclusion), each answered by one part of the framework:
 		Q1 Which elements of the running execution matter?          -> perturbation-based component (LOO + Shapley Values)
 		Q2 Which attributes of those elements drive the prediction? -> gradient-based component (Gradient . Input, Integrated Gradients)
 		Q3 How does a similar execution with a different prediction differ? -> counterfactual component
 		Q4 How far can the explanation be trusted?                  -> evaluation (explanation-quality metrics)
-	Time budget (40 min): Introduction and background 6 | Framework overview 3 | Model 3 | The four questions on the running example 15 | Global view, FailedDelivery and dashboard demo 8 | Conclusions 3 | Slack 2.
+	Time budget (20 min talk): Introduction and gap 3.25 | Framework and model 3 | The four questions on the running example 7.5 | Global view and FailedDelivery 2.5 | Conclusions 2 | Slack 1.75. Then 20 min Q&A (dashboard demo offered there).
 	Rules:
+		- About one minute per slide; no slide over 1.75 min. If running late, shorten slides 3, 7 and 14 first; never cut the validation (slide 10) or FailedDelivery (slide 15).
 		- Every result slide shows the corresponding thesis figure or table and notes its number, so that panel questions can be traced back to the thesis. Numbers refer to the 2026-12-03 build (125 pp; Ch.4 Explainability Framework, Ch.5 Experimental Setup, Ch.6 Experimental Results).
 		- Terminology as in the thesis: "process execution" (not trace), "prefix length / number of events" (not depth), "factual execution" (not query), "three explanation components and an evaluation" (not four components).
 		- No claims that stakeholders understand or trust the explanations: the framework "is designed to" / "aims to" support them; it has not been evaluated with users.
 
-Slide list (title -> thesis reference -> minutes -> the one message of the slide)
+Slide list (title -> thesis reference -> minutes -> the message of the slide)
 
-Introduction and background (6 min)
+Introduction and gap (3.25 min)
 	1. Title -> 0.25
 	2. Goal and the four questions -> Ch.1 -> 0.75 -> An explainability framework for predictive monitoring of object-centric processes, built around four stakeholder questions.
-	3. PPM and the limits of case-centric logs -> Ch.3 (Sec 3.1) -> 1.0 -> PPM predicts remaining time to a KPI event; flattening several interacting objects into one case causes deficiency, convergence and divergence.
-	4. OCEL 2.0 and the heterogeneous prefix graph -> Ch.3 -> 1.25 -> Tabular vs. graph encoding, homogeneous vs. heterogeneous; our prefix graph has a viewpoint node, event nodes and one node type per object type.
-	5. XAI in one slide -> Sec 2.4 -> 1.0 -> Factual vs. counterfactual explanations; an explanation must be faithful to the model.
-	6. Closest work and the gap -> Ch.2, Table 2.1 -> 1.25 -> Adams et al. 2022 (GNN + SHAP), Smit et al. 2024 (HOEG, our baseline), Galanti / de Leoni (explainability-first framing), Zhai et al. 2025 (HGT + post-hoc XAI), LORELEY (counterfactuals), Stevens et al. 2022 (quantifying explainability). No XAI framework exists for object-centric processes encoded as heterogeneous graphs; Mehdiyev et al. 2025 call it an open research frontier.
-	7. Contributions -> Ch.1 -> 0.5 -> The framework (three components + evaluation) answering the four questions; its validation against GNNExplainer and Shapley Values; a global view over all prefixes; a stakeholder dashboard.
+	3. Object-centric processes as heterogeneous prefix graphs -> Ch.3 -> 1.25 -> Flattening several interacting objects into one case causes deficiency, convergence and divergence; instead each running execution becomes a prefix graph with a viewpoint node, event nodes and one node type per object type, predicted by an HGT.
+	4. Gap and contributions -> Ch.2, Table 2.1, Ch.1 -> 1.0 -> Adams et al. 2022 (homogeneous GNN + SHAP), Smit et al. 2024 (HOEG, no explanations), Zhai et al. 2025 (HGT + post-hoc XAI, not processes), LORELEY (case-centric counterfactuals): no XAI framework exists for object-centric processes on heterogeneous graphs (Mehdiyev et al. 2025: an open research frontier). Contributions: the framework, its validation, a global view, a dashboard.
 
-Framework overview (3 min)
-	8. The framework at a glance -> Ch.4 -> 1.25 -> Diagram: prefix graph -> Q1 perturbation (single execution and global view, Sec 4.2.2) -> Q2 gradient -> Q3 counterfactual -> Q4 evaluation shown with every factual explanation.
-	9. Masking, not removing -> Sec 4.1, 4.2 -> 0.75 -> Features are z-standardized, so masking a node substitutes its training mean (including one-hot categoricals); every explanation refers to a graph that can actually occur.
-	10. Identify with LOO, quantify with Shapley -> Sec 4.2.1 -> 1.0 -> GNNExplainer cannot mask edges of a heterogeneous model in PyG and gives [0,1] weights, not hours; LOO picks the elements, Shapley Values give their impact in hours and account for redundancy.
+Framework and model (3 min)
+	5. The framework at a glance -> Ch.4 -> 1.25 -> Prefix graph -> Q1 perturbation (single execution and global view, Sec 4.2.2) -> Q2 gradient -> Q3 counterfactual -> Q4 evaluation shown with every factual explanation.
+	6. Mask, don't remove; LOO identifies, Shapley quantifies -> Sec 4.1, 4.2, 4.2.1 -> 0.75 -> Masking substitutes the training mean, so every explanation refers to a graph that can occur. LOO ranks every node and arc cheaply; Shapley Values give the top K their impact in hours. GNNExplainer cannot mask edges of a heterogeneous model in PyG: comparison only.
+	7. The model is context -> Fig 6.6, Sec 6.1.4 -> 1.0 -> Three OCEL 2.0 databases, five remaining-time KPIs. HGT on par with the homogeneous GNN on three KPIs, better on LoadToVehicle and CargoPickup_IoT; on PayOrder it does not beat the mean predictor (167.2 vs 163.2 h). Outperforming the state of the art was never the goal; heterogeneous explanations can be stated in process terms.
 
-Model (3 min)
-	11. Datasets and KPIs -> Table 5.1 -> 1.0 -> Three simulated OCEL 2.0 databases, five remaining-time KPIs (PayOrder, PackageDelivered, Depart, LoadToVehicle, EvaluateTruckExit), chronological split.
-	12. HGT against the baselines -> Fig 6.6 -> 1.5 -> On par with the homogeneous GNN on three KPIs, better on LoadToVehicle and CargoPickup_IoT. Caveats stated openly: on PayOrder the HGT does not beat the mean predictor (167.2 vs 163.2 h; only the homogeneous GNN does, 157.6 h); CargoPickup_IoT's low MAE mostly reflects its narrow test split (normalized MAE 0.52, comparable to PackageDelivered's 0.51).
-	13. Scope of the predictive results -> Sec 6.1.4 -> 0.5 -> Outperforming the state of the art was never the goal; the model only has to give working, non-trivial predictions to explain. The case for a heterogeneous model is that its explanations can be stated in process terms (events, objects, relations) (Conclusion).
+The four questions on the running example (7.5 min)
+	8. The running example -> Sec 6.2 -> 0.5 -> PayOrder order 1801 (80th percentile of true remaining time, no accuracy or fidelity criterion; characterization 0.565 below the PayOrder mean 0.837, so not cherry-picked). Q3 uses the 5-event prefix of order 1771.
+	9. Q1: which elements matter -> Figs 6.10, 6.11 -> 1.25 -> Node and arc importances in hours with whiskers; ConfirmOrder and the customer lower the prediction, FailedDelivery raises it.
+	10. Q1 validated -> Figs 6.8, 6.9 -> 1.5 -> At equal size LOO is more faithful than GNNExplainer on all three KPIs tested (PayOrder 0.837 vs 0.789, Depart 0.926 vs 0.898, LoadToVehicle 0.732 vs 0.566). LOO ranks like Shapley (median rho 0.75 to 0.90) but understates redundancy (Depart execution 871: BringToLoadingBay -10.5 h under LOO vs -174.1 h under Shapley): hence Shapley quantifies.
+	11. Q2: which attributes drive it -> Figs 6.21, 6.22 -> 1.0 -> Gradient . Input and Integrated Gradients identify the Orders features (number of packages and items lower the prediction, price raises it), Shapley Values quantify them; the two gradient methods rank alike.
+	12. Q3: how does a similar execution differ -> Sec 4.4, Figs 6.25, 6.26 -> 1.75 -> The most similar real test execution with a lower prediction (candidates within 2 events, below the first quartile, ranked by a four-part dissimilarity adapted from Zhai et al.). Factual 1771 (250.0 h) vs counterfactual 1944 (193.4 h): 18 of 20 union-graph nodes shared, dissimilarity 0.363, mostly the order's features. It shows how they differ; Q1 and Q2 show which differences the model responds to.
+	13. Q4: how far to trust it -> Figs 6.30, 6.31, Appendix A -> 1.5 -> Order 1801: Fidelity+ 103.97 h, Fidelity- 80.0 h, characterization 0.565, node sparsity 64.5%, edge sparsity 97.6%. Across Appendix A characterization ranges 0.11 to 1.00, and LoadToVehicle's median 0.995 hides 19 of 50 below 0.5: the metrics travel with every explanation.
 
-The four questions on the running example (15 min)
-	14. The running example -> Sec 6.2 -> 0.75 -> PayOrder order 1801 for Q1, Q2 and Q4, chosen at the 80th percentile of true remaining time with no accuracy or fidelity criterion; its characterization (0.565) is below the PayOrder mean (0.837), so it is not cherry-picked. Q3 uses the 5-event prefix of order 1771 so the union graph stays readable.
-	Q1 Which elements matter? (5.25 min)
-	15. Node and edge importance -> Figs 6.10, 6.11 -> 1.5 -> Top elements with their Shapley Values in hours and whiskers (std across sampled permutations).
-	16. Explanation subgraph and how importance shifts along the execution -> Figs 6.12, 6.13 -> 1.25 -> ConfirmOrder is about +10 h on the early prefix and about -10 h at the last event: the model's reading changes as information arrives.
-	17. Validation 1: LOO vs. GNNExplainer at equal size -> Fig 6.8 -> 1.25 -> LOO's characterization is significantly higher on all three KPIs tested (PayOrder 0.837 vs 0.789, Depart 0.926 vs 0.898, LoadToVehicle 0.732 vs 0.566).
-	18. Validation 2: LOO vs. Shapley Values -> Fig 6.9 -> 1.25 -> Rankings agree (median per-execution Spearman rho 0.75 to 0.90), but LOO understates redundant elements (Depart execution 871: BringToLoadingBay -10.5 h under LOO vs -174.1 h under Shapley). Hence LOO identifies, Shapley quantifies.
-	Q2 Which attributes drive it? (2.5 min)
-	19. Feature attribution on the Orders node -> Figs 6.21, 6.22 -> 1.5 -> Gradient . Input and Integrated Gradients identify the features, Shapley Values quantify them; the two gradient methods are interchangeable as identifiers.
-	20. Aggregate feature view -> Figs 6.23, 6.24 -> 1.0 -> Same view over a sample of executions; Appendix A: gradients agree with Shapley Values on the larger effects, not always on the small ones.
-	Q3 How does a similar execution differ? (3.75 min)
-	21. Counterfactual method -> Sec 4.4 -> 1.25 -> A real test execution, not a synthetic one as in LORELEY: candidates with a similar number of events (within 2), predicted below the first quartile of that pool, ranked by a four-part dissimilarity (features, node types, edge types, structure) adapted from Zhai et al. 2025. Our structure term is the edge-count difference normalized by the larger edge count (Sec 4.4.1).
-	22. Union graph of factual and counterfactual -> Figs 6.25, 6.26 -> 1.5 -> Factual order 1771 (250.0 h) vs. counterfactual order 1944 (193.4 h); 18 of the 20 union-graph nodes are shared.
-	23. What differs -> Figs 6.27-6.29 -> 1.0 -> Total dissimilarity 0.363, mostly from features (0.318). Caveat: the counterfactual shows how a similar execution differs; which differences the model responds to comes from Q1 and Q2.
-	Q4 How far can the explanation be trusted? (2.75 min)
-	24. Explanation-quality metrics -> Figs 6.30, 6.31 -> 1.5 -> Fidelity+ / Fidelity- / characterization / sparsity; order 1801: characterization 0.565, node sparsity 64.5%, edge sparsity 97.6%.
-	25. Why the metrics accompany every explanation -> Appendix A, Conclusion -> 1.25 -> Characterization ranges from 0.11 to 1.00 across the Appendix A examples, and a KPI mean can hide a split (LoadToVehicle median 0.995, yet 19 of 50 below 0.5).
+Global view and FailedDelivery (2.5 min)
+	14. The global view over all prefixes -> Sec 4.2.2, Fig 6.18, Table 6.1 -> 1.25 -> Perturbation importances are additive, so they pool over all prefixes of a sample; flat and duration-normalized pooling agree (PayOrder features: the same ten labels). Feature rankings are stable across samples, node rankings are not. Counterfactuals do not aggregate.
+	15. FailedDelivery: model vs. process -> Fig 6.18, Table 6.2 -> 1.25 -> The model lowers the PayOrder prediction when a failed delivery is present (-17.1 h), but orders with a failed delivery are paid later (median 312 vs 285 h). Faithful to the model, not a property of the process.
 
-Global view, FailedDelivery and dashboard (8 min)
-	26. From one execution to many -> Sec 4.2.2, Fig 6.14 (6.15-6.17 for the other KPIs) -> 1.5 -> Perturbation importances are additive, so they pool into a holistic view over final prefixes; counterfactuals do not aggregate.
-	27. Global view over all prefixes -> Fig 6.18 -> 1.5 -> Flat (hours) vs. duration-normalized (unitless) pooling largely agree.
-	28. Stability across disjoint samples -> Table 6.1 -> 1.0 -> Feature rankings are stable, node rankings are not, because many top nodes are object instances seen in only a few executions; each bar should show its support.
-	29. FailedDelivery case study -> Table 6.2 -> 1.5 -> The model lowers the PayOrder prediction when a failed delivery is present, but orders with a failed delivery are in fact paid later (median 312 vs 285 h). Faithful to the model, not a property of the process.
-	30. Dashboard demo (python3 run_dashboard.py) -> 2.5 -> Pick a KPI and an execution, show the explanation, counterfactual and metrics. Have screenshots or a recording ready in case the live demo fails.
+Conclusions (2 min)
+	16. The four questions answered, and the limits -> Conclusion -> 1.25 -> One line per question with its evidence. Limitations: Shapley cost; masked events stay in running activity counts; explanations describe the model, not the process; counterfactuals do not aggregate; no user evaluation yet.
+	17. Future work and questions -> Conclusion -> 0.75 -> Process-level predictions (de Leoni & Volpato), support on every global bar, automatic checks against the log, aggregated counterfactuals, a user study, HTGExplainer via DGL. Open the floor; offer the dashboard demo.
 
-Conclusions (3 min)
-	31. The four questions, answered -> Conclusion -> 1.25 -> Repeat the four questions, each with its component and its key evidence (Fig 6.8, Fig 6.9, Figs 6.25-6.29, Appendix A); the framework works on three distinct OCEL 2.0 databases and gives both factual and counterfactual explanations.
-	32. Limitations -> Conclusion -> 1.0 ->
-		- Shapley Values are costly as executions grow, even with LOO restricting the elements.
-		- Masking an event node leaves it in the running activity counts of later events, so node bars may understate its role.
-		- Explanations describe associations the model learned; the framework does not test whether they hold in the process (FailedDelivery).
-		- Counterfactuals relate one factual to one alternative execution and do not aggregate.
-		- No evaluation with process stakeholders yet.
-	33. Future work -> Conclusion -> 0.75 -> Process-level predictions (de Leoni & Volpato), support shown with each global bar, automatic checks of explanations against the event log, counterfactual differences summarized across executions, a user study with stakeholders, HTGExplainer through a DGL pipeline.
-	34. Questions.
-
-Likely panel questions (one-line answer -> where in the thesis)
+Q&A (20 min): likely questions, one-line answer, backup slide to show
+	* Can we see the dashboard? -> Live demo, 2-3 min (python3 run_dashboard.py, started before the talk): pick a KPI and an execution, show explanation, counterfactual and metrics; screenshots as fallback. -> B1 Dashboard.
 	* Why an HGT if it does not beat the mean predictor on PayOrder? -> Accuracy was never the goal; the model must only give working predictions, and its explanations can be stated in process terms. -> Sec 6.1.4, Conclusion.
-	* Why 64 hidden channels for Order Management and not the sweep's winner (256 for PayOrder, Fig 6.1)? -> The deployed OM models use the default configuration (64, lr 1e-3) adopted after the weight-decay correction. The thesis text no longer states this reason, so prepare your own one-line answer (the reason for weight decay 0 is also undocumented). -> Table 5.3, Sec 5.2.3.
-	* How does your structure dissimilarity differ from Zhai et al.'s? -> Ours is the edge-count difference normalized by the larger edge count (Sec 4.4.1). Careful: Sec 4.4.1 and Ch.3 describe Zhai's as a node-count difference, but their paper ("absolute difference between the numbers of edges") and code (normalized edge count) use edges, so don't defend that contrast if pressed.
-	* Why LOO + Shapley instead of GNNExplainer? -> No edge masks for heterogeneous models in PyG, [0,1] weights instead of hours, and lower characterization at equal size. -> Sec 4.2.1, Fig 6.8, Table 2.1.
-	* Is order 1801 cherry-picked? -> No: selected at the 80th percentile of true remaining time; its characterization 0.565 is below the PayOrder mean 0.837. -> Sec 6.2.
-	* Did you test the explanations with users? -> No; listed as a limitation, with a user study as future work. -> Conclusion.
-	* Why the training mean as the mask, and what happens to categorical attributes? -> All features are z-standardized and categoricals are one-hot, so zero = training mean / training frequency; NaN breaks HGTConv and the hard zero is the limit of a soft mask. -> Sec 4.1, 4.2, 4.2.3.
-	* Why not synthetic counterfactuals like LORELEY? -> A real test execution is always a valid execution of the process. -> Sec 4.4.
+	* Why 64 hidden channels for Order Management and not the sweep's winner (256 for PayOrder, Fig 6.1)? -> The deployed OM models use the default configuration (64, lr 1e-3) adopted after the weight-decay correction. The thesis text no longer states this reason, so prepare your own one-line answer (the reason for weight decay 0 is also undocumented). -> B Hyperparameters (Table 5.3).
+	* How does your structure dissimilarity differ from Zhai et al.'s? -> Ours is the edge-count difference normalized by the larger edge count (Sec 4.4.1). Careful: Sec 4.4.1 and Ch.3 describe Zhai's as a node-count difference, but their paper ("absolute difference between the numbers of edges") and code (normalized edge count) use edges, so don't defend that contrast if pressed. -> B Counterfactual method.
+	* Why LOO + Shapley instead of GNNExplainer? -> No edge masks for heterogeneous models in PyG, [0,1] weights instead of hours, and lower characterization at equal size. -> B LOO identifies, Shapley quantifies; B Other graph explainers.
+	* How was 1801's explanation subgraph built, and does importance change along the execution? -> Subgraph of the identified elements; ConfirmOrder is +10.3 h on the 4-event prefix and -10.0 h at the last event. -> B Explanation subgraph and prefix evolution (Figs 6.12, 6.13).
+	* What exactly differs between 1771 and 1944? -> Orders total_weight (+1.118) and price (+0.343, standardized), one ItemOutOfStock more and one PickItem less; candidates 1954 (0.617) and 1930 (0.687) were less similar. -> B Counterfactual details (Figs 6.27-6.29).
+	* How stable is the global view? -> Feature rankings stable, node rankings not: many top nodes are object instances seen in few executions, so each bar should show its support. -> B Stability (Table 6.1).
+	* Is order 1801 cherry-picked? -> No: 80th percentile of true remaining time; characterization 0.565 is below the PayOrder mean 0.837. -> Slide 8.
+	* Did you test the explanations with users? -> No; a stated limitation, with a user study as future work. -> Slide 16.
+	* Why the training mean as the mask, and what about categoricals? -> Features are z-standardized and categoricals one-hot, so zero = training mean / training frequency; NaN breaks HGTConv; the hard zero is the limit of a soft mask. -> B Masking validation.
+	* Why not synthetic counterfactuals like LORELEY? -> A real test execution is always a valid execution of the process. -> B Counterfactual method.
+	* Why these datasets / why is CargoPickup_IoT's MAE so low? -> Three simulated OCEL 2.0 databases (Table 5.1); CargoPickup's test-target std shrinks from 101.6 to 25.7 h, normalized MAE 0.52. -> B Datasets; B CargoPickup_IoT scale.
+	* Is the PayOrder model overfitting? -> No: the validation split has a narrower target spread (std 135.8 vs 219.6 h); temporal drift. -> B PayOrder train/validation gap.
+	* How costly are the explanations? -> LOO linear in graph size; Shapley via ApproShapley (Castro et al. 2009, 100 permutations) on the LOO-selected elements only. -> B Cost of Shapley Values.
 	* Are you predicting on OCELs? -> No: the object-centric process is what is monitored; the OCEL is the historical data the model is trained on.
 
-Backup slides (shown only if asked)
-	* Hyperparameter sweep and deployed configuration (Fig 6.1, Figs 6.2-6.3, Table 5.3), including the AdamW fix for the collapsed node-type projections in Logistics.
-	* MAE by prefix length (Fig 6.7).
-	* PayOrder train/validation gap: temporal drift in the validation split, not overfitting (Figs 6.4-6.5).
-	* CargoPickup_IoT MAE scale (test-target standard deviation shrinking from 101.6 to 25.7 hours).
-	* Masking validation (Sec 4.2.3).
-	* Appendix A: one slide per KPI with all components on a median execution.
-	* Cost of LOO and Shapley Values, ApproShapley sampling (Castro et al. 2009, 100 permutations).
-	* Counterfactual candidate band details and the candidates table (Fig 6.27).
-	* Full stability table (Table 6.1).
-	* Why not other graph explainers: no usable heterogeneous alternative (PGExplainer, HGExplainer, HTGExplainer; Table 2.1).
+Backup slides, in deck order (shown only if asked)
+	B1 Dashboard (offered in Q&A)
+	B2 Background: flattening problems (deficiency, convergence, divergence)
+	B3 Factual vs. counterfactual explanations
+	B4 Datasets and KPIs (Table 5.1)
+	B5 Contributions (full)
+	B6 LOO identifies, Shapley quantifies (Sec 4.2.1)
+	B7 The model is context (scope statement, Sec 6.1.4)
+	B8 Explanation subgraph and prefix evolution (Figs 6.12, 6.13)
+	B9 LOO vs. Shapley Values in detail (Fig 6.9)
+	B10 Aggregate feature view (Figs 6.23, 6.24)
+	B11 Counterfactual method (Sec 4.4)
+	B12 Counterfactual details (Figs 6.27-6.29)
+	B13 Faithfulness spread (Appendix A)
+	B14 Holistic view over final prefixes (Fig 6.14)
+	B15 Stability (Table 6.1)
+	B16 Limitations (full)
+	B17 Future work (full)
+	B18 Hyperparameter sweep and deployed configuration (Fig 6.1, Table 5.3)
+	B19 MAE by prefix length (Fig 6.7)
+	B20 PayOrder train/validation gap (Fig 6.4)
+	B21 CargoPickup_IoT MAE scale
+	B22 Masking validation (Sec 4.2.3)
+	B23 Cost of LOO and Shapley Values
+	B24 Other graph explainers (Table 2.1)
