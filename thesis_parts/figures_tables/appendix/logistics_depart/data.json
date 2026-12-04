@@ -1,0 +1,349 @@
+{
+  "kpi": "logistics_depart",
+  "label": "Logistics / CustomerOrder \u2192 Depart",
+  "order_id": 917,
+  "true_hours": 27.843334675033887,
+  "seed": 0,
+  "n_samples": 100,
+  "top_k": 8,
+  "predicted_hours": 29.80795138888889,
+  "n_events": 76,
+  "nodes": [
+    {
+      "label": "Events: RegisterCustomerOrder",
+      "signed_hours": -0.23958680555555556,
+      "std_hours": 0.07568510860814692
+    },
+    {
+      "label": "Events: BringToLoadingBay",
+      "signed_hours": 0.20856006944444444,
+      "std_hours": 0.0007557242809781665
+    },
+    {
+      "label": "Events: BookVehicles",
+      "signed_hours": -0.15108611111111112,
+      "std_hours": 0.06790777234563058
+    },
+    {
+      "label": "TransportDocument: td917",
+      "signed_hours": -0.038581250000000004,
+      "std_hours": 0.04789711230933763
+    },
+    {
+      "label": "Events: CreateTransportDocument",
+      "signed_hours": 0.03725138888888889,
+      "std_hours": 0.09550857030314247
+    },
+    {
+      "label": "Vehicle: vh205",
+      "signed_hours": -0.03155416666666667,
+      "std_hours": 0.00264251906740613
+    },
+    {
+      "label": "Events: LoadToVehicle",
+      "signed_hours": 0.015859027777777777,
+      "std_hours": 7.912096634151217e-05
+    },
+    {
+      "label": "Container: cr3126",
+      "signed_hours": -0.00028993055555555554,
+      "std_hours": 0.00029558279525423775
+    }
+  ],
+  "edges": [
+    {
+      "label": "TransportDocument td917 \u2192 CustomerOrder co917",
+      "signed_hours": -332.34753125000003,
+      "std_hours": 4.26651846686801
+    },
+    {
+      "label": "Events CreateTransportDocument \u2192 Events RegisterCustomerOrder",
+      "signed_hours": 4.48766875,
+      "std_hours": 5.556861261909049
+    },
+    {
+      "label": "Events CreateTransportDocument \u2192 CustomerOrder co917",
+      "signed_hours": 2.885242361111111,
+      "std_hours": 2.876588426131732
+    },
+    {
+      "label": "CustomerOrder co917 \u2192 Events RegisterCustomerOrder",
+      "signed_hours": 2.2010118055555554,
+      "std_hours": 4.192056892458394
+    },
+    {
+      "label": "Vehicle vh205 \u2192 TransportDocument td917",
+      "signed_hours": 0.2815729166666667,
+      "std_hours": 0.6704834652851445
+    },
+    {
+      "label": "Events BringToLoadingBay \u2192 Container cr3125",
+      "signed_hours": 0.09090208333333333,
+      "std_hours": 0.10259174017390349
+    },
+    {
+      "label": "Container cr3125 \u2192 TransportDocument td917",
+      "signed_hours": 0.06263437499999999,
+      "std_hours": 0.09526989708345572
+    },
+    {
+      "label": "CustomerOrder co917 \u2192 Events CreateTransportDocument",
+      "signed_hours": 0.024783680555555555,
+      "std_hours": 1.0847168856775715
+    }
+  ],
+  "viewpoint": "CustomerOrder",
+  "feature_names": [
+    "AmountofGoods"
+  ],
+  "seed_feats": [
+    [
+      0,
+      1771.875,
+      false,
+      1771.875
+    ]
+  ],
+  "gradient": {
+    "InputXGradient": [
+      0.0011844581458717585
+    ],
+    "IntegratedGradients": [
+      0.002987411106005311
+    ]
+  },
+  "top_node": {
+    "type": "Events",
+    "idx": 0,
+    "label": "Events: RegisterCustomerOrder",
+    "feature_names": [
+      "BookVehicles",
+      "BringToLoadingBay",
+      "CollectGoods",
+      "CreateTransportDocument",
+      "Depart",
+      "DriveToTerminal",
+      "LoadToVehicle",
+      "LoadTruck",
+      "OrderEmptyContainers",
+      "PickUpEmptyContainer",
+      "PlaceInStock",
+      "RegisterCustomerOrder",
+      "RescheduleContainer",
+      "Weigh",
+      "elapsed_h",
+      "waiting_h",
+      "hour_sin",
+      "hour_cos",
+      "dow_sin",
+      "dow_cos",
+      "c3_BookVehicles",
+      "c3_BringToLoadingBay",
+      "c3_CollectGoods",
+      "c3_CreateTransportDocument",
+      "c3_Depart",
+      "c3_DriveToTerminal",
+      "c3_LoadToVehicle",
+      "c3_LoadTruck",
+      "c3_OrderEmptyContainers",
+      "c3_PickUpEmptyContainer",
+      "c3_PlaceInStock",
+      "c3_RegisterCustomerOrder",
+      "c3_RescheduleContainer",
+      "c3_Weigh",
+      "o1_TransportDocument",
+      "o1_Vehicle",
+      "o1_HandlingUnit",
+      "o1_CustomerOrder",
+      "o1_Container",
+      "o1_Truck",
+      "o1_Forklift"
+    ],
+    "shapley": [
+      [
+        34,
+        282.625,
+        false,
+        -282.625
+      ],
+      [
+        11,
+        154.38375,
+        false,
+        -154.38375
+      ],
+      [
+        35,
+        172.56625,
+        false,
+        172.56625
+      ],
+      [
+        19,
+        54.29625,
+        false,
+        -54.29625
+      ],
+      [
+        16,
+        95.26125,
+        false,
+        -95.26125
+      ]
+    ],
+    "gradient": {
+      "InputXGradient": [
+        -8.442799298791215e-06,
+        1.556864481244702e-05,
+        0.0002151619119103998,
+        1.5093217371031642e-05,
+        1.94986523638363e-06,
+        0.00010416988516226411,
+        -8.211578460759483e-06,
+        -4.7259691200451925e-05,
+        3.5624805605039e-05,
+        -9.831837814999744e-07,
+        5.291701381793246e-05,
+        -0.0009298675577156246,
+        1.8410011648484215e-07,
+        6.9510679168161e-05,
+        -0.00023059545492287725,
+        9.32595048652729e-06,
+        -0.00033496975083835423,
+        -1.4045530406292528e-05,
+        4.4245432945899665e-05,
+        -0.0004366456705611199,
+        -4.8173351387958974e-05,
+        -1.1238172419325565e-06,
+        9.312551992479712e-05,
+        -0.0002626295026857406,
+        1.5598201571265236e-05,
+        4.0615905163576826e-05,
+        -5.328776296664728e-06,
+        7.807580004737247e-06,
+        1.3896181371819694e-05,
+        -0.00011375467875041068,
+        -0.00020025615231133997,
+        -0.0,
+        -3.175481879225117e-06,
+        -7.387051300611347e-05,
+        -0.0009354414651170373,
+        0.0006507058860734105,
+        1.866701609287702e-06,
+        0.0,
+        0.00023644196335226297,
+        2.8373042368912138e-05,
+        -9.655158646637574e-05
+      ],
+      "IntegratedGradients": [
+        2.6636727852746844e-05,
+        0.00010322743764845654,
+        0.0007414230494759977,
+        -7.724951137788594e-05,
+        -1.838418575061951e-05,
+        4.091453956789337e-05,
+        6.86284874973353e-06,
+        0.0002460479736328125,
+        1.5806730516487733e-05,
+        -3.7656376662198454e-05,
+        9.42653205129318e-05,
+        0.0023618757259100676,
+        -2.0921074792568106e-06,
+        1.79068956640549e-05,
+        0.001398032414726913,
+        2.2830054149380885e-05,
+        -0.00011380230716895312,
+        -5.7664496125653386e-05,
+        0.00010411294351797551,
+        -0.0007843677885830402,
+        0.003287151688709855,
+        0.00011831555457320064,
+        -0.00043049477972090244,
+        0.0020166621543467045,
+        1.6790081645012833e-05,
+        -9.727966244099662e-05,
+        1.895581590360962e-05,
+        -0.00046123069478198886,
+        0.0014521530829370022,
+        -0.0009598674951121211,
+        0.00043544388609007,
+        0.0,
+        1.3874646356271114e-05,
+        -0.00011113856453448534,
+        0.0018151155672967434,
+        -0.004999654833227396,
+        -0.00041672581573948264,
+        0.0,
+        0.00013310916256159544,
+        -3.703197216964327e-05,
+        0.00042570001096464694
+      ]
+    }
+  },
+  "metrics": {
+    "fidelity_plus": 336.3340972222222,
+    "fidelity_minus": 0.0027083333333333334,
+    "characterization_score": 0.9999919475558768,
+    "node_sparsity": 0.9017857142857143,
+    "edge_sparsity": 0.9853479853479854,
+    "pred_complement_hours": 366.14204861111114,
+    "pred_subgraph_hours": 29.810659722222223,
+    "explanation_nodes": 11,
+    "explanation_arcs": 8,
+    "graph_nodes": 112,
+    "graph_arcs": 546
+  },
+  "cf": {
+    "query_id": 864,
+    "query_events": 4,
+    "query_pred_hours": 358.37291666666664,
+    "candidates": [
+      {
+        "order_id": 956,
+        "n_events": 4,
+        "pred_hours": 334.4895138888889,
+        "dissimilarity": 0.7873455997970369,
+        "components": {
+          "feat": 0.14290115535259246,
+          "type": 0.11111111111111116,
+          "edge": 0.2666666666666667,
+          "struct": 0.26666666666666666
+        }
+      },
+      {
+        "order_id": 934,
+        "n_events": 4,
+        "pred_hours": 330.1575,
+        "dissimilarity": 0.796993699338701,
+        "components": {
+          "feat": 0.15254925489425658,
+          "type": 0.11111111111111116,
+          "edge": 0.2666666666666667,
+          "struct": 0.26666666666666666
+        }
+      },
+      {
+        "order_id": 984,
+        "n_events": 4,
+        "pred_hours": 338.0552083333333,
+        "dissimilarity": 0.8653400820162562,
+        "components": {
+          "feat": 0.2208956375718117,
+          "type": 0.11111111111111116,
+          "edge": 0.2666666666666667,
+          "struct": 0.26666666666666666
+        }
+      }
+    ],
+    "union_shared": 7,
+    "query_only": [
+      "Events: PickUpEmptyContainer"
+    ],
+    "cf_only": [
+      "Container: cr3272",
+      "Events: OrderEmptyContainers"
+    ],
+    "feat_changed": 1,
+    "rule": "first test execution (ascending id) that qualifies"
+  }
+}

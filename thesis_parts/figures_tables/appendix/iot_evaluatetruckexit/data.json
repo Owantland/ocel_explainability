@@ -1,0 +1,208 @@
+{
+  "kpi": "iot_evaluatetruckexit",
+  "label": "CargoPickup_IoT / Pickupplan \u2192 EvaluateTruckExit",
+  "order_id": 1978,
+  "true_hours": 1.3888882192803753,
+  "seed": 0,
+  "n_samples": 100,
+  "top_k": 8,
+  "predicted_hours": 2.212543402777778,
+  "n_events": 26,
+  "nodes": [
+    {
+      "label": "Truck: tr234",
+      "signed_hours": -0.9741032118055556,
+      "std_hours": 0.4522570078869633
+    },
+    {
+      "label": "Truck: tr148",
+      "signed_hours": -0.9227053819444445,
+      "std_hours": 0.4357073996804539
+    },
+    {
+      "label": "Truck: tr219",
+      "signed_hours": -0.8752280381944445,
+      "std_hours": 0.41878302372542553
+    },
+    {
+      "label": "Truck: tr66",
+      "signed_hours": -0.5288516493055555,
+      "std_hours": 0.28287788295865685
+    },
+    {
+      "label": "Truck: tr238",
+      "signed_hours": -0.4832810763888889,
+      "std_hours": 0.2489695732548983
+    },
+    {
+      "label": "Truck: tr124",
+      "signed_hours": -0.47780477430555557,
+      "std_hours": 0.25520636681349473
+    },
+    {
+      "label": "Events: AssignTruck",
+      "signed_hours": 0.10686171875,
+      "std_hours": 0.023312942862345972
+    },
+    {
+      "label": "Events: EvaluateTruckExit",
+      "signed_hours": -0.08675555555555556,
+      "std_hours": 0.17024420753166744
+    }
+  ],
+  "edges": [
+    {
+      "label": "Truck tr234 \u2192 Pickupplan #1978",
+      "signed_hours": -0.6436870659722222,
+      "std_hours": 0.5493965833648045
+    },
+    {
+      "label": "Truck tr234 \u2192 Pickupplan #1978 (arc 2)",
+      "signed_hours": -0.5244394097222222,
+      "std_hours": 0.534887155392665
+    },
+    {
+      "label": "Events EvaluateTruckExit \u2192 Truck tr148",
+      "signed_hours": -0.4293826388888889,
+      "std_hours": 0.3969484826462912
+    },
+    {
+      "label": "Events InputTallySheet \u2192 Truck tr148",
+      "signed_hours": -0.11643124999999999,
+      "std_hours": 0.22999928755933546
+    },
+    {
+      "label": "Events AssignTruck \u2192 Truck tr234",
+      "signed_hours": 0.10183315972222222,
+      "std_hours": 0.07385472842523418
+    },
+    {
+      "label": "Events LodgePickupPlan \u2192 Pickupplan #1978",
+      "signed_hours": 0.08089574652777778,
+      "std_hours": 0.005449736249709089
+    },
+    {
+      "label": "Cargo Cr418 \u2192 Pickupplan #1978",
+      "signed_hours": 0.063334375,
+      "std_hours": 0.005090730182781769
+    },
+    {
+      "label": "Events WeighLoadedTruck \u2192 Truck tr219",
+      "signed_hours": 0.03318949652777778,
+      "std_hours": 0.07502618135342798
+    }
+  ],
+  "viewpoint": "Pickupplan",
+  "feature_names": [
+    "n_items"
+  ],
+  "seed_feats": [
+    [
+      0,
+      4513.0315625,
+      false,
+      -4513.0315625
+    ]
+  ],
+  "gradient": {
+    "InputXGradient": [
+      -0.011374027468264103
+    ],
+    "IntegratedGradients": [
+      -0.010833929292857647
+    ]
+  },
+  "top_node": {
+    "type": "Truck",
+    "idx": 3,
+    "label": "Truck: tr234",
+    "feature_names": [],
+    "shapley": [
+      [
+        1,
+        1672.6265625,
+        false,
+        -1672.6265625
+      ]
+    ],
+    "gradient": {
+      "InputXGradient": [
+        0.0,
+        -0.00894450955092907
+      ],
+      "IntegratedGradients": [
+        0.0,
+        -0.015350689180195332
+      ]
+    }
+  },
+  "metrics": {
+    "fidelity_plus": 6.365347222222222,
+    "fidelity_minus": 51.55914930555556,
+    "characterization_score": 0.10989041949065038,
+    "node_sparsity": 0.6764705882352942,
+    "edge_sparsity": 0.9393939393939394,
+    "pred_complement_hours": 8.577890625,
+    "pred_subgraph_hours": 53.77169270833333,
+    "explanation_nodes": 11,
+    "explanation_arcs": 8,
+    "graph_nodes": 34,
+    "graph_arcs": 132
+  },
+  "cf": {
+    "query_id": 1978,
+    "query_events": 5,
+    "query_pred_hours": 25.201536458333333,
+    "candidates": [
+      {
+        "order_id": 1852,
+        "n_events": 5,
+        "pred_hours": 6.201197916666667,
+        "dissimilarity": 0.17548395693302155,
+        "components": {
+          "feat": 0.17548395693302155,
+          "type": 0.0,
+          "edge": 0.0,
+          "struct": 0.0
+        }
+      },
+      {
+        "order_id": 1920,
+        "n_events": 5,
+        "pred_hours": 21.04662326388889,
+        "dissimilarity": 0.20465795447429017,
+        "components": {
+          "feat": 0.12132462114095688,
+          "type": 0.0,
+          "edge": 0.04166666666666663,
+          "struct": 0.041666666666666664
+        }
+      },
+      {
+        "order_id": 1911,
+        "n_events": 5,
+        "pred_hours": 21.264071180555554,
+        "dissimilarity": 0.2868101547161738,
+        "components": {
+          "feat": 0.12014348804950714,
+          "type": 0.0,
+          "edge": 0.08333333333333337,
+          "struct": 0.08333333333333333
+        }
+      }
+    ],
+    "union_shared": 10,
+    "query_only": [
+      "Events: Enterport",
+      "Events: Enterport",
+      "Events: Enterport"
+    ],
+    "cf_only": [
+      "Events: InputTallySheet",
+      "Events: LoadTruck",
+      "Events: WeighLoadedTruck"
+    ],
+    "feat_changed": 0,
+    "rule": "same execution as the other three methods"
+  }
+}

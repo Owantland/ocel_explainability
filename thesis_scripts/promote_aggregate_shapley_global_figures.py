@@ -28,10 +28,13 @@ This script does NOT re-run that (expensive, ~81s/KPI) computation. It only:
      auto-synced in this repo, confirmed by their pre-existing divergence for other
      figures; both need the file).
 
-Constructing an Explainer per dataset uses whatever KPI files/config.yml currently
-points to for that dataset's target_std (only affects the ">1 std = large shift" bold
-edge on the plot, not any bar's position/text -- a cosmetic-only approximation for
-whichever 2 of the 4 KPIs aren't config.yml's live default at run time).
+2026-11-13: each KPI now gets its own Explainer through the same kpi_event/graph_dir
+overrides the dashboard uses (dashboard/kpis.py), so the ">1 std = large shift" bold edge
+uses that KPI's own target_std (previously whatever KPI config.yml pointed at, wrong for 2
+of the 4). The CSV's std_shift/count are passed through, so each bar carries a +-1 std
+whisker across the (up to 3) traces its Shapley value was averaged over, and the title
+says "Holistic" (the thesis's name for this final-prefix view; "Global" is reserved for
+the all-prefix view).
 
 Usage: python3 promote_aggregate_shapley_global_figures.py
 """
@@ -39,21 +42,22 @@ import os
 import shutil
 
 import pandas as pd
-import torch
 
 import explainer as exp
 
+HETERO = "files/hetero_structures"
+# (database, cant, kpi_event, graph_dir, source dir, thesis figure name); graph_dir as in dashboard/kpis.py
 JOBS = [
-    ("order_management", 2000,
+    ("order_management", 2000, "PayOrder", f"{HETERO}/order_management/2000",
      "files/explainer_outputs/order_management/aggregate_shapley_TimeFrom_Orders_to_PayOrder",
      "aggregate_shapley_global_om_payorder.png"),
-    ("order_management", 2000,
+    ("order_management", 2000, "PackageDelivered", f"{HETERO}/order_management/_packagedelivered_graphs_backup",
      "files/explainer_outputs/order_management/aggregate_shapley_TimeFrom_Orders_to_PackageDelivered",
      "aggregate_shapley_global_om_packagedelivered.png"),
-    ("logistics", 1000,
+    ("logistics", 1000, "Depart", f"{HETERO}/logistics/1000_customerorder_depart_backup",
      "files/explainer_outputs/logistics/aggregate_shapley_TimeFrom_CustomerOrder_to_Depart",
      "aggregate_shapley_global_logistics_depart.png"),
-    ("logistics", 1000,
+    ("logistics", 1000, "LoadToVehicle", f"{HETERO}/logistics/1000_loadtovehicle_backup",
      "files/explainer_outputs/logistics/aggregate_shapley_TimeFrom_CustomerOrder_to_LoadToVehicle",
      "aggregate_shapley_global_logistics_loadtovehicle.png"),
 ]
@@ -64,18 +68,17 @@ BUILD_DIR = "thesis_parts/latex_template/figures"
 
 def main():
     os.makedirs(STAGING_DIR, exist_ok=True)
-    _cache = {}
-    for database, cant, save_dir, out_name in JOBS:
-        if database not in _cache:
-            e = exp.Explainer(database, cant)
-            e.model.load_state_dict(torch.load(e.model_path, weights_only=False))
-            e.model.eval()
-            _cache[database] = e
-        e = _cache[database]
+    for database, cant, kpi_event, graph_dir, save_dir, out_name in JOBS:
+        # Only target_std (the bold-edge threshold) is needed from the Explainer, so the
+        # light test-only load suffices; no checkpoint weights are used for rendering.
+        e = exp.Explainer(database, cant, kpi_event=kpi_event, graph_dir=graph_dir,
+                          test_only=True)
 
         csv_path = os.path.join(save_dir, "aggregate_explanation_bars.csv")
         df = pd.read_csv(csv_path)
         shifts = {row["label"]: [row["mean_signed_shift"]] for _, row in df.iterrows()}
+        stds = dict(zip(df["label"], df["std_shift"]))
+        counts = dict(zip(df["label"], df["count"]))
         # Same title wording as explain_aggregate_shapley(): each bar averages at most
         # `count` Shapley values, not all 50 traces of the LOO selection pool.
         max_count = int(df["count"].max())
@@ -83,10 +86,11 @@ def main():
         tmp_png = os.path.join(save_dir, "aggregate_explanation_bars.png")
         e.plot_aggregate_explanation_bars(
             shifts, tmp_png,
-            "Global Shapley explanations for remaining time prediction",
-            dataset_label=database, top_n=20,
-            n_label=f"top-20 picked by LOO over n=50 traces; "
-                    f"Shapley on ≤{max_count} traces per label",
+            "Holistic Shapley explanations for remaining time prediction",
+            dataset_label=f"{database} / {kpi_event}", top_n=20,
+            n_label=f"top-20 picked by LOO over n=50 executions; Shapley on ≤{max_count} "
+                    f"executions per label;\nwhiskers = ±1 std across those executions",
+            stds=stds, counts=counts,
         )
 
         staging_path = os.path.join(STAGING_DIR, out_name)

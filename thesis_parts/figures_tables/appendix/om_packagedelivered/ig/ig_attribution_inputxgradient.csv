@@ -1,0 +1,63 @@
+node_type,feature_dim,feature_name,signed,abs
+Customers,0,AlpenTech Innovations AG,0.0,0.0
+Customers,1,Balkan Minerals d.o.o.,0.0,0.0
+Customers,2,Baltic Wave Energies Ltd.,0.0,0.0
+Customers,3,Carpathian Financial Services plc,0.0,0.0
+Customers,4,Celtica Green Farms Oy,0.0,0.0
+Customers,5,Danube Pharmaceuticals BV,0.001322,0.001322
+Customers,6,Eastern Oak Insurance Zrt.,0.0,0.0
+Customers,7,Golden Fleece Textiles S.A.R.L.,0.0,0.0
+Customers,8,Iberian Sun Solaridades SA,0.0,0.0
+Customers,9,Mediterranea Luxury Cruises S.p.A.,0.0,0.0
+Customers,10,Nordica Systems GmbH,0.0,0.0
+Customers,11,Pantheon Art Gallery Kft.,0.0,0.0
+Customers,12,Riviera Robotics SAS,0.0,0.0
+Customers,13,SwissPeak Timepieces AG,0.0,0.0
+Customers,14,Vesta Fashion House GmbH,0.0,0.0
+Employees,0,Sales,-6e-06,6e-06
+Employees,1,Shipment,0.0,0.0
+Employees,2,Warehousing,0.0,0.0
+Events,0,ConfirmOrder,-0.001517,0.00176
+Events,1,CreatePackage,-8.4e-05,0.000146
+Events,2,FailedDelivery,1.5e-05,3.3e-05
+Events,3,ItemOutOfStock,-0.000155,0.000199
+Events,4,PackageDelivered,3e-05,5.1e-05
+Events,5,PayOrder,0.000524,0.000541
+Events,6,PaymentReminder,1e-06,1.4e-05
+Events,7,PickItem,-0.000327,0.000606
+Events,8,PlaceOrder,-0.000519,0.00059
+Events,9,ReorderItem,-5.1e-05,9.4e-05
+Events,10,SendPackage,-3.1e-05,5.6e-05
+Events,11,elapsed_h,4.9e-05,0.000282
+Events,12,waiting_h,-0.000679,0.000715
+Events,13,hour_sin,-5.7e-05,0.000137
+Events,14,hour_cos,-0.000157,0.000321
+Events,15,dow_sin,0.000184,0.000355
+Events,16,dow_cos,-6.5e-05,9.7e-05
+Events,17,c3_ConfirmOrder,-9.8e-05,0.00025
+Events,18,c3_CreatePackage,-0.000159,0.000221
+Events,19,c3_FailedDelivery,5e-06,5e-05
+Events,20,c3_ItemOutOfStock,-0.000547,0.000759
+Events,21,c3_PackageDelivered,-8e-06,0.0003
+Events,22,c3_PayOrder,0.000486,0.000502
+Events,23,c3_PaymentReminder,-3.2e-05,3.3e-05
+Events,24,c3_PickItem,-0.000482,0.000546
+Events,25,c3_PlaceOrder,0.0,0.0
+Events,26,c3_ReorderItem,-1.9e-05,0.00019
+Events,27,c3_SendPackage,-0.000142,0.0002
+Events,28,o1_Orders,0.0,0.0
+Events,29,o1_Customers,0.0,0.0
+Events,30,o1_Employees,-0.000185,0.000229
+Events,31,o1_Items,1.8e-05,0.000103
+Events,32,o1_Products,0.000133,0.000162
+Events,33,o1_Packages,-3.6e-05,0.00012
+Items,0,weight,-4e-05,0.000212
+Items,1,price,-0.00026,0.000572
+Orders,0,price,0.006221,0.006221
+Orders,1,n_items,0.007511,0.007511
+Orders,2,total_weight,0.007123,0.007123
+Orders,3,n_products,-0.001397,0.001397
+Orders,4,n_packages,-0.022334,0.022334
+Packages,0,weight,-0.001556,0.001556
+Products,0,weight,0.001058,0.001058
+Products,1,price,-0.001285,0.001403

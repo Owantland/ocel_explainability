@@ -3,39 +3,49 @@
     "kpi_label": "Order Management / Orders -> PayOrder",
     "order_id": 1801,
     "true_hours": 274.6208340893792,
-    "predicted_hours": 125.77710069444444,
+    "predicted_hours": 125.72806423611111,
+    "n_samples": 100,
+    "seed": 0,
     "rows": [
       {
         "label": "i-886996 -[rev_to]-> o-991801",
-        "signed_shift_hours": -67.43853810763889
+        "signed_shift_hours": -67.81572699652777,
+        "std_hours": 12.982000928565697
       },
       {
         "label": "i-886995 -[rev_to]-> o-991801",
-        "signed_shift_hours": 29.17026857638889
+        "signed_shift_hours": 28.322885069444443,
+        "std_hours": 11.257864948166748
       },
       {
         "label": "PlaceOrder -[rev_to]-> o-991801",
-        "signed_shift_hours": 21.694172482638887
+        "signed_shift_hours": 22.839303645833333,
+        "std_hours": 27.755018016938287
       },
       {
         "label": "o-991801 -[to]-> PlaceOrder",
-        "signed_shift_hours": -19.245113194444446
+        "signed_shift_hours": -18.96644175347222,
+        "std_hours": 22.139978594954336
       },
       {
         "label": "PlaceOrder -[rev_to]-> Eastern Oak Insurance Zrt.",
-        "signed_shift_hours": 5.465681076388889
+        "signed_shift_hours": 5.520054166666666,
+        "std_hours": 5.713493570110078
       },
       {
         "label": "o-991801 -[rev_to]-> Eastern Oak Insurance Zrt.",
-        "signed_shift_hours": -4.967389236111111
+        "signed_shift_hours": -4.11888125,
+        "std_hours": 5.478497071741911
       },
       {
         "label": "Eastern Oak Insurance Zrt. -[to]-> o-991801",
-        "signed_shift_hours": 4.95033828125
+        "signed_shift_hours": 3.476484114583333,
+        "std_hours": 13.196816743112027
       },
       {
         "label": "FailedDelivery -[rev_to]-> i-886996",
-        "signed_shift_hours": 2.0099030381944445
+        "signed_shift_hours": 2.425181684027778,
+        "std_hours": 2.215875630756674
       }
     ]
   },
@@ -44,38 +54,48 @@
     "order_id": 911,
     "true_hours": 3.555561126638204,
     "predicted_hours": -13.543923611111111,
+    "n_samples": 100,
+    "seed": 0,
     "rows": [
       {
         "label": "td911 -[rev_to]-> co911",
-        "signed_shift_hours": -315.4262368055555
+        "signed_shift_hours": -316.2395454861111,
+        "std_hours": 8.965255364821962
       },
       {
         "label": "CreateTransportDocument -[rev_to]-> co911",
-        "signed_shift_hours": -6.114449305555556
+        "signed_shift_hours": -5.2105621527777775,
+        "std_hours": 7.330949108325956
       },
       {
         "label": "td911 -[to]-> CreateTransportDocument",
-        "signed_shift_hours": -3.8099774305555556
+        "signed_shift_hours": -3.9564406250000004,
+        "std_hours": 3.059852664858988
       },
       {
         "label": "cr3101 -[to]-> td911",
-        "signed_shift_hours": -1.5722416666666665
+        "signed_shift_hours": -1.4625194444444443,
+        "std_hours": 1.8323174750798574
       },
       {
         "label": "BringToLoadingBay -[rev_to]-> cr3101",
-        "signed_shift_hours": -1.3103798611111113
+        "signed_shift_hours": -1.4268815972222224,
+        "std_hours": 1.7392278108282715
       },
       {
         "label": "BringToLoadingBay -[rev_to]-> cr3100",
-        "signed_shift_hours": -0.8725597222222222
-      },
-      {
-        "label": "cr3100 -[to]-> td911",
-        "signed_shift_hours": -0.5323503472222222
+        "signed_shift_hours": -0.9939187500000001,
+        "std_hours": 1.2247667560195912
       },
       {
         "label": "BookVehicles -[rev_to]-> td911",
-        "signed_shift_hours": 0.4873618055555556
+        "signed_shift_hours": 0.5463503472222222,
+        "std_hours": 0.6837225804598289
+      },
+      {
+        "label": "cr3100 -[to]-> td911",
+        "signed_shift_hours": -0.4073013888888889,
+        "std_hours": 0.9607926274297791
       }
     ]
   },
@@ -84,38 +104,48 @@
     "order_id": 1935,
     "true_hours": 41.66666691288352,
     "predicted_hours": 28.783402777777777,
+    "n_samples": 100,
+    "seed": 0,
     "rows": [
       {
         "label": "i-887450 -[rev_to]-> o-991935",
-        "signed_shift_hours": 76.08908602430556
+        "signed_shift_hours": 69.68201788194445,
+        "std_hours": 72.41350890512409
       },
       {
         "label": "p-661075 -[to]-> i-887450",
-        "signed_shift_hours": -68.8344640625
-      },
-      {
-        "label": "p-661044 -[to]-> i-887451",
-        "signed_shift_hours": -22.407922222222222
+        "signed_shift_hours": -64.67428628472223,
+        "std_hours": 66.36974643389907
       },
       {
         "label": "i-887451 -[rev_to]-> o-991935",
-        "signed_shift_hours": 20.36110972222222
+        "signed_shift_hours": 24.348334027777778,
+        "std_hours": 28.367966000621077
+      },
+      {
+        "label": "p-661044 -[to]-> i-887451",
+        "signed_shift_hours": -23.991122743055556,
+        "std_hours": 26.766846152540406
       },
       {
         "label": "PayOrder -[rev_to]-> o-991935",
-        "signed_shift_hours": -5.228508159722223
-      },
-      {
-        "label": "o-991935 -[to]-> ConfirmOrder",
-        "signed_shift_hours": -2.191373958333333
+        "signed_shift_hours": -5.461818055555555,
+        "std_hours": 9.017221404279754
       },
       {
         "label": "PlaceOrder -[rev_to]-> o-991935",
-        "signed_shift_hours": -1.7401561631944444
+        "signed_shift_hours": -1.9512184895833333,
+        "std_hours": 6.229424818085643
+      },
+      {
+        "label": "o-991935 -[to]-> ConfirmOrder",
+        "signed_shift_hours": -1.9309885416666668,
+        "std_hours": 1.7174648676105013
       },
       {
         "label": "o-991935 -[to]-> PlaceOrder",
-        "signed_shift_hours": 0.19559687499999998
+        "signed_shift_hours": 0.2224589409722222,
+        "std_hours": 0.24386323665838305
       }
     ]
   },
@@ -123,39 +153,49 @@
     "kpi_label": "Logistics / CustomerOrder -> Depart",
     "order_id": 959,
     "true_hours": 32.71528212677688,
-    "predicted_hours": 29.731180555555557,
+    "predicted_hours": 29.73125,
+    "n_samples": 100,
+    "seed": 0,
     "rows": [
       {
         "label": "td959 -[rev_to]-> co959",
-        "signed_shift_hours": -288.67457777777776
+        "signed_shift_hours": -293.04028506944445,
+        "std_hours": 53.881488254437166
       },
       {
         "label": "CreateTransportDocument -[rev_to]-> co959",
-        "signed_shift_hours": 41.05587361111111
+        "signed_shift_hours": 45.60708680555556,
+        "std_hours": 57.309473600351865
       },
       {
         "label": "RegisterCustomerOrder -[rev_to]-> co959",
-        "signed_shift_hours": 38.076795833333335
+        "signed_shift_hours": 38.02135694444445,
+        "std_hours": 54.138247514354916
       },
       {
         "label": "CreateTransportDocument -[to]-> RegisterCustomerOrder",
-        "signed_shift_hours": 1.0065465277777779
-      },
-      {
-        "label": "co959 -[to]-> RegisterCustomerOrder",
-        "signed_shift_hours": -0.29309756944444443
+        "signed_shift_hours": 0.667323611111111,
+        "std_hours": 3.123451628632223
       },
       {
         "label": "vh214 -[rev_to]-> td959",
-        "signed_shift_hours": 0.11153576388888889
+        "signed_shift_hours": 0.08614305555555556,
+        "std_hours": 0.3686140351999276
       },
       {
         "label": "cr3281 -[to]-> td959",
-        "signed_shift_hours": 0.09594756944444445
+        "signed_shift_hours": 0.054650694444444446,
+        "std_hours": 0.3198936412926754
+      },
+      {
+        "label": "co959 -[to]-> RegisterCustomerOrder",
+        "signed_shift_hours": 0.03472534722222222,
+        "std_hours": 2.2231454802579114
       },
       {
         "label": "BringToLoadingBay -[rev_to]-> cr3281",
-        "signed_shift_hours": 0.06753854166666666
+        "signed_shift_hours": 0.015630555555555557,
+        "std_hours": 0.4336387488667398
       }
     ]
   }

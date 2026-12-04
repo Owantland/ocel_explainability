@@ -1,0 +1,5 @@
+activity,query_count,cf_count,delta,query_loo_onehot_shift_hours
+Enterport,3,0,-3,0.0
+InputTallySheet,0,1,1,
+LoadTruck,0,1,1,
+WeighLoadedTruck,0,1,1,

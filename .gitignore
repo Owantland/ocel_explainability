@@ -243,3 +243,9 @@ __marimo__/
 /OCPPM-master/
 /files/papers/
 /files/papers_full/
+
+# LaTeX build outputs (latexmk / XeLaTeX)
+*.fdb_latexmk
+*.fls
+*.xdv
+thesis_parts/latex_template/dissertation.pdf

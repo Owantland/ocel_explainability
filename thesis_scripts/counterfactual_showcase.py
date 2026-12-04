@@ -22,8 +22,14 @@ than two separate files, and never renders the full ranked candidate list as a t
   4. Renders cf_dissimilarity.csv's full ranked candidate list as a table image (this
      doesn't exist yet -- only the CSV does).
 
-Usage: python3 counterfactual_showcase.py
+Usage: PYTHONPATH=. python3 thesis_scripts/counterfactual_showcase.py [--order-id N --n-events K]
+  --n-events queries the prefix with exactly K Events nodes (default: the last prefix).
+  The thesis figure (2026-11-14) uses --order-id 1771 --n-events 5, a 5-event prefix whose
+  best counterfactual (Delta_min = 0) also has 5 events, so every node can be labelled.
+  The Explainer is built with the PayOrder kpi_event/graph_dir overrides (as in
+  dashboard/kpis.py), so config.yml and the live caches are not consulted.
 """
+import argparse
 import os
 import shutil
 
@@ -34,6 +40,9 @@ import torch
 import explainer as exp
 
 ORDER_ID = 1801
+N_EVENTS = None
+KPI_EVENT = "PayOrder"
+GRAPH_DIR = "files/hetero_structures/order_management/2000"
 DATABASE = "order_management"
 CANT = 2000
 KPI_LABEL = "Order Management / Orders -> PayOrder"
@@ -61,7 +70,7 @@ def _draw_single_graph(e, graph, order_id, hours, seed_key, id_map, title, save_
     print(f"Saved {save_path}")
 
 
-def _render_candidates_table(results, save_path):
+def _render_candidates_table(results, save_path, title=None):
     col_labels = ["Rank", "Order ID", "Predicted (h)", "feat", "type", "edge", "struct", "Total"]
     cell_rows = []
     for i, r in enumerate(results, 1):
@@ -74,7 +83,10 @@ def _render_candidates_table(results, save_path):
 
     fig, ax = plt.subplots(figsize=(9, 0.5 * len(cell_rows) + 1.2))
     ax.axis('off')
-    ax.set_title(f"Closest counterfactual candidates — {KPI_LABEL}, order_id={ORDER_ID}",
+    if title is None:
+        title = (f"Closest counterfactual candidates — {KPI_LABEL}, order_id={ORDER_ID}"
+                 + (f" ({N_EVENTS} events)" if N_EVENTS is not None else ""))
+    ax.set_title(title,
                  fontsize=12)
     table = ax.table(cellText=cell_rows, colLabels=col_labels, loc='center', cellLoc='center')
     table.auto_set_font_size(False)
@@ -99,23 +111,31 @@ def _render_candidates_table(results, save_path):
 
 
 def main():
+    global ORDER_ID, N_EVENTS, OUT_DIR
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--order-id', type=int, default=ORDER_ID)
+    parser.add_argument('--n-events', type=int, default=N_EVENTS)
+    parser.add_argument('--out-dir', default=OUT_DIR)
+    args = parser.parse_args()
+    ORDER_ID, N_EVENTS, OUT_DIR = args.order_id, args.n_events, args.out_dir
+
     os.makedirs(OUT_DIR, exist_ok=True)
-    e = exp.Explainer(DATABASE, CANT)
+    e = exp.Explainer(DATABASE, CANT, kpi_event=KPI_EVENT, graph_dir=GRAPH_DIR)
     e.model.load_state_dict(torch.load(e.model_path, weights_only=False))
     e.model.eval()
     print(f"task_id: {e.task_id}")
 
-    results = e.explain_counterfactual(ORDER_ID, n_results=3)
+    suffix = f"_ev{N_EVENTS}" if N_EVENTS is not None else ""
+    cf_dir = os.path.join(e.path_dict['explainer_path'], f"order_{ORDER_ID}{suffix}_cf")
+    results = e.explain_counterfactual(ORDER_ID, n_results=3, n_events=N_EVENTS, save_dir=cf_dir)
     if not results:
         raise SystemExit("No counterfactuals found for this order/config -- nothing to showcase.")
 
-    cf_dir = os.path.join(e.path_dict['explainer_path'], f"order_{ORDER_ID}_cf")
-
     # 1/2: query graph and best-CF graph as two SEPARATE images (same drawing primitives
     # explain_counterfactual() already uses internally, just one graph per figure).
-    query_graph = e._locate_test_graph(ORDER_ID, None)
+    query_graph = e._locate_test_graph(ORDER_ID, N_EVENTS)
     query_pred = e._predict_value_for_graph(query_graph, 0) / 3600.0
-    id_map_q = e._decode_all_identifiers(query_graph, ORDER_ID, None)
+    id_map_q = e._decode_all_identifiers(query_graph, ORDER_ID, N_EVENTS)
     seed_key = (e.kpi_viewpoint, 0)
 
     best = results[0]
@@ -123,7 +143,7 @@ def main():
 
     _draw_single_graph(
         e, query_graph, ORDER_ID, query_pred, seed_key, id_map_q,
-        f"Query — {KPI_LABEL}, order_id={ORDER_ID} (pred={query_pred:.1f}h)",
+        f"Factual — {KPI_LABEL}, order_id={ORDER_ID} (pred={query_pred:.1f}h)",
         os.path.join(OUT_DIR, "cf_showcase_query_graph.png"))
 
     _draw_single_graph(

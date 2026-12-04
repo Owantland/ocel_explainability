@@ -1,5 +1,8 @@
 ## Addendum (2026-10-12): #19b IS resolved — this document was checking the stale `results.txt`
 
+> **Correction 2026-11-12:** the train/val/test MAEs in this document were computed by `diagnose_train_val_gap.py`'s old `denorm_hours`, which added the target mean to an error. Subtract it: PayOrder 388.0/353.2/421.2h → **133.9/99.1/167.1h**; Depart 434.8/435.5/441.4h → **106.9/107.6/113.5h**; LoadToVehicle values likewise overstate by the target mean. The orderings and conclusions are unchanged. See `thesis_parts/reviews/results_review.md` R4.
+
+
 This entire document was written and verified against `results.txt` (the plain-text draft),
 not `results.tex` (the real, compiled build source). The `.txt`/`.tex` divergence flagged in
 `checked_thesis_comments.md`'s cross-cutting notes means the two had drifted apart: checking

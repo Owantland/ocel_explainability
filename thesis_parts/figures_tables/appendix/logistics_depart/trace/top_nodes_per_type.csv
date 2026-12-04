@@ -1,0 +1,16 @@
+node_type,rank,node_idx,identifier,shift_hours,signed_shift_hours,large_shift
+Events,1,0,RegisterCustomerOrder,0.23958680555555556,-0.23958680555555556,False
+Events,2,73,BringToLoadingBay,0.20856006944444444,0.20856006944444444,False
+Events,3,2,BookVehicles,0.15108611111111112,-0.15108611111111112,False
+TransportDocument,1,0,td917,0.038581250000000004,-0.038581250000000004,False
+Vehicle,1,0,vh205,0.03155416666666667,-0.03155416666666667,False
+Container,1,2,cr3126,0.00028993055555555554,-0.00028993055555555554,False
+Container,2,1,cr3125,0.00022916666666666666,-0.00022916666666666666,False
+Container,3,0,cr3124,4.166666666666667e-06,4.166666666666667e-06,False
+HandlingUnit,1,0,hu16597,0.0,0.0,False
+HandlingUnit,2,1,hu16598,0.0,0.0,False
+HandlingUnit,3,2,hu16599,0.0,0.0,False
+Truck,1,0,tr1,0.0,0.0,False
+Forklift,1,0,fl4,0.0,0.0,False
+Forklift,2,1,fl5,0.0,0.0,False
+Forklift,3,2,fl8,0.0,0.0,False

@@ -3,40 +3,50 @@
     "kpi_label": "Order Management / Orders -> PayOrder",
     "order_id": 1801,
     "true_hours": 274.6208340893792,
-    "predicted_hours": 125.77710069444444,
+    "predicted_hours": 125.72808159722223,
     "n_events": 12,
+    "n_samples": 100,
+    "seed": 0,
     "rows": [
       {
         "label": "Customers: Eastern Oak Insurance Zrt.",
-        "signed_shift_hours": -11.230304427083334
+        "signed_shift_hours": -11.276353993055556,
+        "std_hours": 1.1290730473783237
       },
       {
         "label": "Events: ConfirmOrder",
-        "signed_shift_hours": -10.054619097222224
+        "signed_shift_hours": -9.96214279513889,
+        "std_hours": 1.3860466271889453
       },
       {
         "label": "Events: PlaceOrder",
-        "signed_shift_hours": -3.1743315104166667
+        "signed_shift_hours": -3.2536335069444444,
+        "std_hours": 0.5086726038811032
       },
       {
         "label": "Events: FailedDelivery",
-        "signed_shift_hours": 2.878870833333333
+        "signed_shift_hours": 2.775270659722222,
+        "std_hours": 0.914196754775781
       },
       {
         "label": "Products: MacBook Pro",
-        "signed_shift_hours": 1.7779638020833333
+        "signed_shift_hours": 1.6829600694444444,
+        "std_hours": 0.31952868385145533
       },
       {
         "label": "Items: i-886995",
-        "signed_shift_hours": 0.8066427951388889
+        "signed_shift_hours": 0.8363602430555556,
+        "std_hours": 0.23756854030329674
       },
       {
         "label": "Packages: p-660976",
-        "signed_shift_hours": -0.2798352430555555
+        "signed_shift_hours": -0.2819615451388889,
+        "std_hours": 0.038811564477048394
       },
       {
-        "label": "Employees: Sales",
-        "signed_shift_hours": -0.1249077256944444
+        "label": "Items: i-886996",
+        "signed_shift_hours": 0.2534568576388888,
+        "std_hours": 1.4593716692795562
       }
     ]
   },
@@ -46,38 +56,48 @@
     "true_hours": 3.555561126638204,
     "predicted_hours": -13.543923611111111,
     "n_events": 88,
+    "n_samples": 100,
+    "seed": 0,
     "rows": [
       {
         "label": "Events: BringToLoadingBay",
-        "signed_shift_hours": -4.2079079861111115
+        "signed_shift_hours": -4.2189854166666665,
+        "std_hours": 0.8322556647317622
       },
       {
         "label": "Events: BringToLoadingBay",
-        "signed_shift_hours": -2.5000649305555553
+        "signed_shift_hours": -2.457666666666667,
+        "std_hours": 0.46225569428104796
       },
       {
         "label": "TransportDocument: td911",
-        "signed_shift_hours": 0.3132899305555555
+        "signed_shift_hours": 0.351170486111111,
+        "std_hours": 0.23527652674421226
       },
       {
         "label": "Events: Depart",
-        "signed_shift_hours": -0.3091819444444444
+        "signed_shift_hours": -0.3433329861111111,
+        "std_hours": 0.20112161841502818
       },
       {
         "label": "Vehicle: vh204",
-        "signed_shift_hours": -0.1058625
-      },
-      {
-        "label": "Vehicle: vh198",
-        "signed_shift_hours": -0.0834826388888888
+        "signed_shift_hours": -0.1116690972222222,
+        "std_hours": 0.18763475425520884
       },
       {
         "label": "Container: cr3104",
-        "signed_shift_hours": 0.0496576388888888
+        "signed_shift_hours": 0.0926076388888888,
+        "std_hours": 0.1409178123909635
+      },
+      {
+        "label": "Vehicle: vh198",
+        "signed_shift_hours": -0.08875625,
+        "std_hours": 0.2097754616118476
       },
       {
         "label": "Container: cr3101",
-        "signed_shift_hours": -0.0424319444444444
+        "signed_shift_hours": -0.0380312499999999,
+        "std_hours": 0.03983086816692962
       }
     ]
   },
@@ -87,38 +107,48 @@
     "true_hours": 41.66666691288352,
     "predicted_hours": 28.783402777777777,
     "n_events": 14,
+    "n_samples": 100,
+    "seed": 0,
     "rows": [
       {
         "label": "Events: PayOrder",
-        "signed_shift_hours": -12.839734895833333
+        "signed_shift_hours": -11.82044513888889,
+        "std_hours": 3.557615189358571
       },
       {
         "label": "Events: ConfirmOrder",
-        "signed_shift_hours": -7.374262934027778
+        "signed_shift_hours": -8.890802083333334,
+        "std_hours": 3.761149636542236
       },
       {
         "label": "Events: PlaceOrder",
-        "signed_shift_hours": -6.05785703125
+        "signed_shift_hours": -5.627392968750001,
+        "std_hours": 2.0944424123390206
       },
       {
         "label": "Employees: Sales",
-        "signed_shift_hours": -1.05669453125
-      },
-      {
-        "label": "Products: iPad Air",
-        "signed_shift_hours": 0.5139055555555555
+        "signed_shift_hours": -1.157769704861111,
+        "std_hours": 1.096308549623815
       },
       {
         "label": "Products: Echo Dot",
-        "signed_shift_hours": 0.5016326388888889
+        "signed_shift_hours": 0.55364140625,
+        "std_hours": 0.27884700893061504
+      },
+      {
+        "label": "Products: iPad Air",
+        "signed_shift_hours": 0.5472585069444444,
+        "std_hours": 0.34204008607627695
       },
       {
         "label": "Items: i-887451",
-        "signed_shift_hours": 0.4427624131944445
+        "signed_shift_hours": 0.5044263020833334,
+        "std_hours": 0.2662439960967387
       },
       {
         "label": "Packages: p-661075",
-        "signed_shift_hours": -0.3127316840277778
+        "signed_shift_hours": -0.32090390625,
+        "std_hours": 0.14619383800448701
       }
     ]
   },
@@ -126,40 +156,50 @@
     "kpi_label": "Logistics / CustomerOrder -> Depart",
     "order_id": 959,
     "true_hours": 32.71528212677688,
-    "predicted_hours": 29.731180555555557,
+    "predicted_hours": 29.73125,
     "n_events": 73,
+    "n_samples": 100,
+    "seed": 0,
     "rows": [
       {
         "label": "Events: BringToLoadingBay",
-        "signed_shift_hours": 0.3793614583333333
+        "signed_shift_hours": 0.3795423611111111,
+        "std_hours": 0.0006196020757297862
       },
       {
         "label": "Events: RegisterCustomerOrder",
-        "signed_shift_hours": -0.2494951388888888
+        "signed_shift_hours": -0.2520652777777777,
+        "std_hours": 0.02553668747914288
       },
       {
         "label": "TransportDocument: td959",
-        "signed_shift_hours": -0.0844427083333333
+        "signed_shift_hours": -0.0869743055555555,
+        "std_hours": 0.01995123662054667
       },
       {
         "label": "Events: CreateTransportDocument",
-        "signed_shift_hours": 0.0513524305555555
-      },
-      {
-        "label": "Vehicle: vh214",
-        "signed_shift_hours": -0.0110333333333333
-      },
-      {
-        "label": "Vehicle: vh208",
-        "signed_shift_hours": -0.0095454861111111
+        "signed_shift_hours": 0.0587489583333333,
+        "std_hours": 0.029052287489073913
       },
       {
         "label": "Vehicle: vh209",
-        "signed_shift_hours": -0.0095184027777777
+        "signed_shift_hours": -0.0120541666666666,
+        "std_hours": 0.016116013921152778
+      },
+      {
+        "label": "Vehicle: vh208",
+        "signed_shift_hours": -0.0119298611111111,
+        "std_hours": 0.015476197452748225
+      },
+      {
+        "label": "Vehicle: vh214",
+        "signed_shift_hours": -0.0063552083333333,
+        "std_hours": 0.014012060996546834
       },
       {
         "label": "Container: cr3281",
-        "signed_shift_hours": -0.0003076388888888
+        "signed_shift_hours": -0.0002736111111111,
+        "std_hours": 0.0002867593115798993
       }
     ]
   }

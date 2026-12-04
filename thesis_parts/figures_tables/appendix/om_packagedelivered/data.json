@@ -1,0 +1,363 @@
+{
+  "kpi": "om_packagedelivered",
+  "label": "Order Management / Orders \u2192 PackageDelivered",
+  "order_id": 1909,
+  "true_hours": 33.33333319588668,
+  "seed": 0,
+  "n_samples": 100,
+  "top_k": 8,
+  "predicted_hours": 30.985755208333334,
+  "n_events": 23,
+  "nodes": [
+    {
+      "label": "Events: PayOrder",
+      "signed_hours": -9.001961197916668,
+      "std_hours": 2.162709423106891
+    },
+    {
+      "label": "Events: ConfirmOrder",
+      "signed_hours": -6.760227864583333,
+      "std_hours": 2.4260213907228323
+    },
+    {
+      "label": "Events: PlaceOrder",
+      "signed_hours": -2.2879933159722223,
+      "std_hours": 1.259326401649376
+    },
+    {
+      "label": "Products: MacBook Air",
+      "signed_hours": -2.209133506944444,
+      "std_hours": 1.0639126794393334
+    },
+    {
+      "label": "Items: i-887370",
+      "signed_hours": -0.7919506076388889,
+      "std_hours": 0.36074570363851477
+    },
+    {
+      "label": "Employees: Sales",
+      "signed_hours": -0.7051215277777778,
+      "std_hours": 0.6848517802260029
+    },
+    {
+      "label": "Products: Echo Plus",
+      "signed_hours": -0.675036545138889,
+      "std_hours": 0.48937584402423484
+    },
+    {
+      "label": "Packages: p-661022",
+      "signed_hours": -0.34261050347222227,
+      "std_hours": 0.0894481050539582
+    }
+  ],
+  "edges": [
+    {
+      "label": "Packages p-661022 \u2192 Items i-887369",
+      "signed_hours": -24.470665885416665,
+      "std_hours": 21.594453314384644
+    },
+    {
+      "label": "Packages p-661022 \u2192 Items i-887371",
+      "signed_hours": -11.756708159722223,
+      "std_hours": 17.16266433284839
+    },
+    {
+      "label": "Packages p-661022 \u2192 Items i-887368",
+      "signed_hours": -11.267862152777777,
+      "std_hours": 17.350971187691247
+    },
+    {
+      "label": "Packages p-661066 \u2192 Items i-887372",
+      "signed_hours": -5.314227256944444,
+      "std_hours": 12.524564944149551
+    },
+    {
+      "label": "Packages p-661066 \u2192 Items i-887367",
+      "signed_hours": -5.235114322916667,
+      "std_hours": 17.317827043072796
+    },
+    {
+      "label": "Packages p-661050 \u2192 Items i-887370",
+      "signed_hours": -1.2076133680555556,
+      "std_hours": 12.377909160657383
+    },
+    {
+      "label": "Events PlaceOrder \u2192 Orders o-991909",
+      "signed_hours": 0.7551987847222221,
+      "std_hours": 1.952649205190252
+    },
+    {
+      "label": "Events ConfirmOrder \u2192 Orders o-991909",
+      "signed_hours": 0.2602762152777778,
+      "std_hours": 1.4045943297740429
+    }
+  ],
+  "viewpoint": "Orders",
+  "feature_names": [
+    "price",
+    "n_items",
+    "total_weight",
+    "n_products",
+    "n_packages"
+  ],
+  "seed_feats": [
+    [
+      4,
+      10795.1896875,
+      false,
+      -10795.1896875
+    ],
+    [
+      0,
+      3113.61875,
+      false,
+      3113.61875
+    ],
+    [
+      2,
+      3042.8490625,
+      false,
+      3042.8490625
+    ],
+    [
+      1,
+      2556.983125,
+      false,
+      2556.983125
+    ],
+    [
+      3,
+      541.7825,
+      false,
+      -541.7825
+    ]
+  ],
+  "gradient": {
+    "InputXGradient": [
+      0.0062212892808020115,
+      0.007510621566325426,
+      0.007123281247913837,
+      -0.0013972058659419417,
+      -0.022334272041916847
+    ],
+    "IntegratedGradients": [
+      0.009406354278326035,
+      0.004886301700025797,
+      0.012808576226234436,
+      -0.0031487951055169106,
+      -0.05654466524720192
+    ]
+  },
+  "top_node": {
+    "type": "Events",
+    "idx": 12,
+    "label": "Events: PayOrder",
+    "feature_names": [
+      "ConfirmOrder",
+      "CreatePackage",
+      "FailedDelivery",
+      "ItemOutOfStock",
+      "PackageDelivered",
+      "PayOrder",
+      "PaymentReminder",
+      "PickItem",
+      "PlaceOrder",
+      "ReorderItem",
+      "SendPackage",
+      "elapsed_h",
+      "waiting_h",
+      "hour_sin",
+      "hour_cos",
+      "dow_sin",
+      "dow_cos",
+      "c3_ConfirmOrder",
+      "c3_CreatePackage",
+      "c3_FailedDelivery",
+      "c3_ItemOutOfStock",
+      "c3_PackageDelivered",
+      "c3_PayOrder",
+      "c3_PaymentReminder",
+      "c3_PickItem",
+      "c3_PlaceOrder",
+      "c3_ReorderItem",
+      "c3_SendPackage",
+      "o1_Orders",
+      "o1_Customers",
+      "o1_Employees",
+      "o1_Items",
+      "o1_Products",
+      "o1_Packages"
+    ],
+    "shapley": [
+      [
+        12,
+        2762.495625,
+        false,
+        -2762.495625
+      ],
+      [
+        5,
+        11409.4696875,
+        false,
+        -11409.4696875
+      ],
+      [
+        22,
+        2628.7921875,
+        false,
+        -2628.7921875
+      ],
+      [
+        20,
+        3112.8984375,
+        false,
+        -3112.8984375
+      ],
+      [
+        15,
+        377.4459375,
+        false,
+        377.4459375
+      ]
+    ],
+    "gradient": {
+      "InputXGradient": [
+        -0.0015029641799628735,
+        9.668297570897266e-05,
+        -0.00020546515588648617,
+        0.00012302433606237173,
+        -0.00020368167315609753,
+        0.011222077533602715,
+        2.1949543224764057e-05,
+        0.00041338091250509024,
+        -0.0004160883545409888,
+        -0.00022206334688235074,
+        -0.0005279912147670984,
+        0.001829621847718954,
+        -0.013030030764639378,
+        -0.0021056937985122204,
+        0.001628143829293549,
+        0.003692708443850279,
+        -5.468621020554565e-05,
+        0.0011410716688260436,
+        -0.0013736967230215669,
+        0.0006058264407329261,
+        -0.005445525981485844,
+        0.0030687504913657904,
+        0.009210248477756977,
+        -6.872773519717157e-05,
+        0.0005087380995973945,
+        -0.0,
+        0.00025382271269336343,
+        -0.0015878360718488693,
+        -0.0,
+        0.0,
+        1.174647081825242e-06,
+        -0.0003706994466483593,
+        0.0003161795320920646,
+        -0.0011788018746301532
+      ],
+      "IntegratedGradients": [
+        0.0025267875753343105,
+        -0.0011842239182442427,
+        8.737513417145237e-05,
+        -0.00263012177310884,
+        0.00042657318408600986,
+        -0.04877204820513725,
+        -5.007236177334562e-05,
+        -9.461274748900905e-05,
+        -0.0010878769680857658,
+        -0.0010018913308158517,
+        0.0002574117388576269,
+        -0.00010598824883345515,
+        -0.0041115665808320045,
+        -0.0005810826551169157,
+        -0.005707047414034605,
+        0.0003612657601479441,
+        0.0004892588476650417,
+        0.0008200942538678646,
+        2.3241685994435102e-05,
+        -0.0007023799698799849,
+        -0.009679123759269714,
+        0.003388675395399332,
+        -0.017824586480855942,
+        -0.0006621014908887446,
+        -0.0005448447191156447,
+        0.0,
+        -0.00500911520794034,
+        0.002010780619457364,
+        0.0,
+        0.0,
+        -0.0075889816507697105,
+        0.002920248080044985,
+        0.00023988749308045954,
+        -0.0003912095562554896
+      ]
+    }
+  },
+  "metrics": {
+    "fidelity_plus": 83.78821180555556,
+    "fidelity_minus": 24.24407986111111,
+    "characterization_score": 0.7755848784924775,
+    "node_sparsity": 0.7924528301886793,
+    "edge_sparsity": 0.9802955665024631,
+    "pred_complement_hours": 114.77396701388889,
+    "pred_subgraph_hours": 55.22983506944445,
+    "explanation_nodes": 11,
+    "explanation_arcs": 8,
+    "graph_nodes": 53,
+    "graph_arcs": 406
+  },
+  "cf": {
+    "query_id": 1752,
+    "query_events": 4,
+    "query_pred_hours": 72.09459201388889,
+    "candidates": [
+      {
+        "order_id": 1918,
+        "n_events": 4,
+        "pred_hours": 67.32380208333333,
+        "dissimilarity": 0.5782824138800302,
+        "components": {
+          "feat": 0.44494908054669696,
+          "type": 0.0,
+          "edge": 0.06666666666666665,
+          "struct": 0.06666666666666667
+        }
+      },
+      {
+        "order_id": 1970,
+        "n_events": 4,
+        "pred_hours": 30.06271701388889,
+        "dissimilarity": 0.8850772042245175,
+        "components": {
+          "feat": 0.4235564668973287,
+          "type": 0.19999999999999996,
+          "edge": 0.22580645161290325,
+          "struct": 0.03571428571428571
+        }
+      },
+      {
+        "order_id": 1969,
+        "n_events": 4,
+        "pred_hours": 28.1646875,
+        "dissimilarity": 0.8943790006495655,
+        "components": {
+          "feat": 0.4229504292209943,
+          "type": 0.19999999999999996,
+          "edge": 0.19999999999999996,
+          "struct": 0.07142857142857142
+        }
+      }
+    ],
+    "union_shared": 12,
+    "query_only": [
+      "Events: ConfirmOrder"
+    ],
+    "cf_only": [
+      "Events: ConfirmOrder"
+    ],
+    "feat_changed": 1,
+    "rule": "first test execution (ascending id) that qualifies"
+  }
+}

@@ -26,6 +26,9 @@ docs/archive/OPEN_ISSUES_FEASIBILITY.md item 7). Source CSVs are now named by ta
 than by event/viewpoint name, so they can't silently go stale the same way again
 if the viewpoint or KPI event changes.
 
+Extended 2026-11-13: k-dim GNN line and per-bin prefix counts, from the CSVs rebuilt by
+refresh_logistics_baselines.py --part depth (results_review.md R6).
+
 Usage: python3 mae_by_depth_summary.py
 """
 import os
@@ -63,6 +66,7 @@ DEPTH_ORDER = ["1-3", "4-6", "7-9", "10+"]
 MODEL_COLORS = {
     "HGT": "#4e79a7",
     "HomoGNN": "#59a14f",
+    "kdim": "#f28e2b",
     "Mean": "#bab0ac",
     "GBT": "#e15759",
 }
@@ -87,9 +91,11 @@ def render(df):
     for ax, (label, _) in zip(axes, SOURCES):
         sub = df[df['dataset'] == label]
         for model, color in MODEL_COLORS.items():
-            ax.plot(sub['depth_bin'], sub[model], marker='o', color=color, label=model)
-        ax.set_title(label, fontsize=10)
-        ax.set_xlabel("Prefix depth (events)")
+            ax.plot(sub['depth_bin'].astype(str), sub[model], marker='o', color=color,
+                    label='k-dim GNN' if model == 'kdim' else model)
+        n = sub['n_test_prefixes'].astype(int).tolist()
+        ax.set_title(f"{label}\nprefixes per bin: {', '.join(map(str, n))}", fontsize=10)
+        ax.set_xlabel("Prefix length (events)")
         ax.set_ylabel("MAE (hours)")
         ax.legend(fontsize=9)
         ax.grid(True, alpha=0.3)
@@ -97,9 +103,7 @@ def render(df):
     for ax in axes[len(SOURCES):]:
         ax.axis('off')
 
-    fig.suptitle("MAE vs. prefix depth, all 5 currently-relevant KPIs",
-                 fontsize=11)
-    plt.tight_layout(rect=[0, 0, 1, 0.96])
+    plt.tight_layout()
     png_path = os.path.join(OUT_DIR, "mae_by_depth_summary.png")
     plt.savefig(png_path, dpi=150, bbox_inches='tight')
     plt.close()

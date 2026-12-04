@@ -26,6 +26,8 @@ Usage:
 import argparse
 import json
 import os
+import random
+import shutil
 
 import matplotlib.pyplot as plt
 import pandas as pd
@@ -36,6 +38,11 @@ import explainer as exp
 OUT_DIR = "thesis_parts/figures_tables"
 DATA_PATH = os.path.join(OUT_DIR, "loo_shapley_trace_showcase_data.json")
 PNG_PATH = os.path.join(OUT_DIR, "loo_shapley_trace_showcase.png")
+BUILD_DIR = "thesis_parts/latex_template/figures"
+
+# Same whisker style as the dashboard's single-trace bars (dashboard/charts.py plot_shapley_bars).
+WHISKER_KW = dict(ecolor="black", elinewidth=0.8, capsize=2.5, alpha=0.7)
+SEED = 0
 
 # Fixed panel order regardless of collection order, matching every other 4-KPI figure
 # this thesis uses ("[Dataset] / [Object] -> [KPI Event]" convention).
@@ -66,19 +73,30 @@ def _predict_all(e):
     return pd.DataFrame(records)
 
 
-def collect(kpi_label, database, cant):
+def collect(kpi_label, database, cant, order_id=None):
     e = exp.Explainer(database, cant)
     e.model.load_state_dict(torch.load(e.model_path, weights_only=False))
     e.model.eval()
     print(f"task_id: {e.task_id}")
 
-    df = _predict_all(e)
-    last = df[df['last_event']].sort_values('true_h')
-    slow_id = int(last.iloc[-len(last) // 5]['order_id'])
-    true_h = float(last[last['order_id'] == slow_id]['true_h'].iloc[0])
+    if order_id is not None:
+        # order_id pins the worked example (e.g. order 1801, reused across Results) instead of
+        # re-deriving the 80th-percentile trace, which floating-point noise could shift.
+        slow_id = int(order_id)
+        g = e._locate_test_graph(slow_id, None)
+        vp = e.kpi_viewpoint
+        true_h = (g[vp].y[0].item() * e.target_std.item() + e.target_mean.item()) / 3600.0
+    else:
+        df = _predict_all(e)
+        last = df[df['last_event']].sort_values('true_h')
+        slow_id = int(last.iloc[-len(last) // 5]['order_id'])
+        true_h = float(last[last['order_id'] == slow_id]['true_h'].iloc[0])
     print(f"Selected slow trace: order_id={slow_id}, true_h={true_h:.1f}h")
 
+    # Seeded so the permutation sampling (global `random`, see _permutation_shapley) is reproducible.
+    random.seed(SEED)
     result = e.explain_trace_shapley(slow_id, top_k=5, n_samples=100)
+    std_lookup = {(nt, int(idx)): sd / 3600.0 for nt, idx, sd in result.get('node_shapley_std', [])}
 
     nodes_csv = os.path.join(result['save_dir'], 'top_nodes_per_type.csv')
     nodes_df = pd.read_csv(nodes_csv)
@@ -91,8 +109,11 @@ def collect(kpi_label, database, cant):
         'true_hours': true_h,
         'predicted_hours': result['predicted_hours'],
         'n_events': result['n_events'],
+        'n_samples': result.get('n_samples', 100),
+        'seed': SEED,
         'rows': [
-            {'label': f"{r.node_type}: {r.identifier}", 'signed_shift_hours': r.signed_shift_hours}
+            {'label': f"{r.node_type}: {r.identifier}", 'signed_shift_hours': r.signed_shift_hours,
+             'std_hours': std_lookup.get((r.node_type, int(r.node_idx)), 0.0)}
             for r in top.itertuples()
         ],
     }
@@ -122,9 +143,10 @@ def render():
         rows = sorted(entry['rows'], key=lambda r: r['signed_shift_hours'])
         labels = [r['label'] for r in rows]
         values = [r['signed_shift_hours'] for r in rows]
+        stds = [r.get('std_hours', 0.0) if entry.get('n_samples', 100) > 1 else 0.0 for r in rows]
         colors = ['#e15759' if v > 0 else '#4e79a7' for v in values]
 
-        ax.barh(range(len(labels)), values, color=colors)
+        ax.barh(range(len(labels)), values, color=colors, xerr=stds, error_kw=WHISKER_KW)
         ax.set_yticks(range(len(labels)))
         ax.set_yticklabels(labels, fontsize=9)
         ax.axvline(0, color='black', linewidth=0.8)
@@ -135,13 +157,17 @@ def render():
             fontsize=10)
         ax.grid(True, axis='x', alpha=0.3)
 
-    fig.suptitle("LOO-identified, Shapley-quantified single-trace explanation — one worked "
-                 "example per KPI\n(red = pushes prediction later, blue = pushes prediction earlier)",
+    fig.suptitle("LOO-identified, Shapley-quantified single-execution explanation — one worked "
+                 "example per KPI\n(red = pushes prediction later, blue = pushes prediction earlier; "
+                 "whiskers = ±1 std across 100 sampled permutations)",
                  fontsize=12)
     plt.tight_layout(rect=[0, 0, 1, 0.93])
     plt.savefig(PNG_PATH, dpi=150, bbox_inches='tight')
     plt.close()
     print(f"Saved {PNG_PATH}")
+    os.makedirs(BUILD_DIR, exist_ok=True)
+    shutil.copy(PNG_PATH, os.path.join(BUILD_DIR, os.path.basename(PNG_PATH)))
+    print(f"Copied to {BUILD_DIR}")
 
 
 def main():
@@ -149,13 +175,14 @@ def main():
     parser.add_argument('--collect', metavar='KPI_LABEL')
     parser.add_argument('--database', choices=['order_management', 'logistics'])
     parser.add_argument('--cant', type=int)
+    parser.add_argument('--order-id', type=int, dest='order_id')
     parser.add_argument('--render', action='store_true')
     args = parser.parse_args()
 
     if args.collect:
         if not args.database or not args.cant:
             raise SystemExit("--collect requires --database and --cant")
-        collect(args.collect, args.database, args.cant)
+        collect(args.collect, args.database, args.cant, order_id=args.order_id)
     elif args.render:
         render()
     else:

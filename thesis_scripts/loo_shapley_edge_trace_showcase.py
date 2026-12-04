@@ -34,6 +34,8 @@ Usage:
 import argparse
 import json
 import os
+import random
+import shutil
 
 import matplotlib.pyplot as plt
 import torch
@@ -44,6 +46,11 @@ OUT_DIR = "thesis_parts/figures_tables"
 NODE_DATA_PATH = os.path.join(OUT_DIR, "loo_shapley_trace_showcase_data.json")
 DATA_PATH = os.path.join(OUT_DIR, "loo_shapley_edge_trace_showcase_data.json")
 PNG_PATH = os.path.join(OUT_DIR, "loo_shapley_edge_trace_showcase.png")
+BUILD_DIR = "thesis_parts/latex_template/figures"
+
+# Same whisker style as the dashboard's single-trace bars (dashboard/charts.py plot_shapley_bars).
+WHISKER_KW = dict(ecolor="black", elinewidth=0.8, capsize=2.5, alpha=0.7)
+SEED = 0
 
 KPI_ORDER = [
     "Order Management / Orders -> PayOrder",
@@ -73,7 +80,10 @@ def collect(kpi_label, database, cant):
     e.model.eval()
     print(f"task_id: {e.task_id}")
 
+    # Seeded so the permutation sampling (global `random`, see _permutation_shapley) is reproducible.
+    random.seed(SEED)
     result = e.explain_trace_shapley(order_id, top_k=TOP_N, n_samples=100)
+    std_lookup = {(tuple(et), int(ei)): sd / 3600.0 for et, ei, sd in result.get('edge_shapley_std', [])}
 
     explain_subgraph = e._locate_test_graph(order_id, None)
     id_map = e._decode_all_identifiers(explain_subgraph, order_id, None)
@@ -84,13 +94,16 @@ def collect(kpi_label, database, cant):
         src_label = _idx_label(id_map, et[0], src)
         dst_label = _idx_label(id_map, et[2], dst)
         label = f"{src_label} -[{et[1]}]-> {dst_label}"
-        rows.append({'label': label, 'signed_shift_hours': signed_shift / 3600.0})
+        rows.append({'label': label, 'signed_shift_hours': signed_shift / 3600.0,
+                     'std_hours': std_lookup.get((tuple(et), int(edge_idx)), 0.0)})
 
     entry = {
         'kpi_label': kpi_label,
         'order_id': order_id,
         'true_hours': node_data[kpi_label]['true_hours'],
         'predicted_hours': result['predicted_hours'],
+        'n_samples': result.get('n_samples', 100),
+        'seed': SEED,
         'rows': rows,
     }
 
@@ -119,9 +132,10 @@ def render():
         rows = sorted(entry['rows'], key=lambda r: r['signed_shift_hours'])
         labels = [r['label'] for r in rows]
         values = [r['signed_shift_hours'] for r in rows]
+        stds = [r.get('std_hours', 0.0) if entry.get('n_samples', 100) > 1 else 0.0 for r in rows]
         colors = ['#e15759' if v > 0 else '#4e79a7' for v in values]
 
-        ax.barh(range(len(labels)), values, color=colors)
+        ax.barh(range(len(labels)), values, color=colors, xerr=stds, error_kw=WHISKER_KW)
         ax.set_yticks(range(len(labels)))
         ax.set_yticklabels(labels, fontsize=8)
         ax.axvline(0, color='black', linewidth=0.8)
@@ -132,13 +146,16 @@ def render():
             fontsize=10)
         ax.grid(True, axis='x', alpha=0.3)
 
-    fig.suptitle("LOO-identified, Shapley-quantified single-trace EDGE explanation — one "
+    fig.suptitle("LOO-identified, Shapley-quantified single-execution EDGE explanation — one "
                  "worked example per KPI\n(red = pushes prediction later, blue = pushes "
-                 "prediction earlier)", fontsize=12)
+                 "prediction earlier; whiskers = ±1 std across 100 sampled permutations)", fontsize=12)
     plt.tight_layout(rect=[0, 0, 1, 0.93])
     plt.savefig(PNG_PATH, dpi=150, bbox_inches='tight')
     plt.close()
     print(f"Saved {PNG_PATH}")
+    os.makedirs(BUILD_DIR, exist_ok=True)
+    shutil.copy(PNG_PATH, os.path.join(BUILD_DIR, os.path.basename(PNG_PATH)))
+    print(f"Copied to {BUILD_DIR}")
 
 
 def main():
